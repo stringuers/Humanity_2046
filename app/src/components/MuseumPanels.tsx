@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import {
   ArrowLeft,
@@ -570,6 +570,17 @@ function ArtifactNoticeContent({
     return () => ctx.revert()
   }, [artifact.id, reducedMotion])
 
+  const handleClose = useCallback(() => {
+    window.speechSynthesis?.cancel()
+    setSpeaking(false)
+    close()
+    window.requestAnimationFrame(() => {
+      if (openerRef.current && document.contains(openerRef.current)) {
+        openerRef.current.focus()
+      }
+    })
+  }, [close])
+
   useEffect(() => {
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
       openerRef.current = document.activeElement
@@ -581,8 +592,7 @@ function ArtifactNoticeContent({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
-        window.speechSynthesis?.cancel()
-        close()
+        handleClose()
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -592,18 +602,7 @@ function ArtifactNoticeContent({
       window.removeEventListener('keydown', onKeyDown)
       window.speechSynthesis?.cancel()
     }
-  }, [close])
-
-  const handleClose = () => {
-    window.speechSynthesis?.cancel()
-    setSpeaking(false)
-    close()
-    window.requestAnimationFrame(() => {
-      if (openerRef.current && document.contains(openerRef.current)) {
-        openerRef.current.focus()
-      }
-    })
-  }
+  }, [handleClose])
 
   const navigateSibling = (targetArtifact: Artifact) => {
     window.speechSynthesis?.cancel()
