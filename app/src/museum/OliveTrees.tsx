@@ -10,15 +10,29 @@ type OliveModule = {
   ) => Promise<OliveRoot>
 }
 
-const placements: Array<{ position: [number, number, number]; scale: number; yaw: number }> = [
-  { position: [-9, 0.55, -4], scale: 0.78, yaw: 0.2 },
-  { position: [9, 0.55, -4], scale: 0.82, yaw: 1.5 },
-  { position: [-9, 0.55, 5], scale: 0.7, yaw: 2.4 },
-  { position: [9, 0.55, 5], scale: 0.76, yaw: 3.1 },
-  { position: [-7.1, 0.45, -41], scale: 0.62, yaw: 0.9 },
-  { position: [7.1, 0.45, -18], scale: 0.66, yaw: 2.8 },
-  { position: [-8.2, 0.5, 30], scale: 0.72, yaw: 1.9 },
-  { position: [8.2, 0.5, 30], scale: 0.68, yaw: 0.4 },
+// Hall trees stand in the Blender-built planters (PLANTER_OLIVE_0n anchors in central-hall.glb,
+// planter angles in build_central_hall.py). Blender polar (r, angle) maps to runtime (x, y, -z).
+const PLANTER_RADIUS = 8.5
+const PLANTER_SOIL_Y = 0.76
+const planter = (angleDeg: number, scale: number, yaw: number) => {
+  const a = (angleDeg * Math.PI) / 180
+  return {
+    position: [PLANTER_RADIUS * Math.cos(a), PLANTER_SOIL_Y, -PLANTER_RADIUS * Math.sin(a)] as [number, number, number],
+    scale,
+    yaw,
+    pot: false,
+  }
+}
+
+const placements: Array<{ position: [number, number, number]; scale: number; yaw: number; pot: boolean }> = [
+  planter(27.5, 0.82, 0.2),
+  planter(117.5, 0.78, 1.5),
+  planter(237.5, 0.74, 2.4),
+  planter(297.5, 0.8, 3.1),
+  { position: [-7.1, 0.45, -41], scale: 0.62, yaw: 0.9, pot: true },
+  { position: [7.1, 0.45, -18], scale: 0.66, yaw: 2.8, pot: true },
+  { position: [-8.2, 0.5, 30], scale: 0.72, yaw: 1.9, pot: true },
+  { position: [8.2, 0.5, 30], scale: 0.68, yaw: 0.4, pot: true },
 ]
 
 export function OliveTrees() {
@@ -63,14 +77,18 @@ export function OliveTrees() {
           rotation={[0, placement.yaw + (reducedMotion ? 0 : 0.03), 0]}
           scale={placement.scale}
         >
-          <mesh position={[0, -0.1, 0]} receiveShadow castShadow>
-            <cylinderGeometry args={[0.72, 0.56, 0.8, 24]} />
-            <meshStandardMaterial color="#29483a" roughness={0.55} metalness={0.08} />
-          </mesh>
-          <mesh position={[0, 0.32, 0]} receiveShadow>
-            <cylinderGeometry args={[0.76, 0.76, 0.12, 24]} />
-            <meshStandardMaterial color="#C4A46C" roughness={0.32} metalness={0.72} />
-          </mesh>
+          {placement.pot && (
+            <>
+              <mesh position={[0, -0.1, 0]} receiveShadow castShadow>
+                <cylinderGeometry args={[0.72, 0.56, 0.8, 24]} />
+                <meshStandardMaterial color="#29483a" roughness={0.55} metalness={0.08} />
+              </mesh>
+              <mesh position={[0, 0.32, 0]} receiveShadow>
+                <cylinderGeometry args={[0.76, 0.76, 0.12, 24]} />
+                <meshStandardMaterial color="#C4A46C" roughness={0.32} metalness={0.72} />
+              </mesh>
+            </>
+          )}
           {clones[index] && <primitive object={clones[index]} />}
         </group>
       ))}

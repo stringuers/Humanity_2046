@@ -1,7 +1,7 @@
 import bpy, math, os, sys
 from mathutils import Vector
 
-ROOT='/mnt/agents/output/app'
+ROOT=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))  # portable (CL-001)
 OUT=os.path.join(ROOT,'blender','inspection')
 os.makedirs(OUT,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=os.path.join(ROOT,'blender','scenes','memory-of-tomorrow.blend'))
