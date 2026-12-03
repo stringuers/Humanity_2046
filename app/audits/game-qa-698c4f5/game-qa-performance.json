@@ -1,0 +1,182 @@
+{
+  "timestamp": "2026-12-03T22:50:56.623Z",
+  "auditedCommit": "698c4f5557a4ffbb2fe2c4f8536ef12e5ed128c4",
+  "environment": {
+    "platform": "darwin 27.2.0 (arm64)",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryGB": 16,
+    "node": "v22.16.0",
+    "browser": "Chrome/158.0.8127.91",
+    "webgl": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+    }
+  },
+  "activeMovementPerformance": {
+    "desktopHallOrbitDrag": {
+      "frames": 114,
+      "durationMs": 1900,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 13.73,
+        "totalMB": 22.76
+      },
+      "museumMetrics": {
+        "drawCalls": 130,
+        "triangles": 39905,
+        "geometries": 101,
+        "textures": 20
+      }
+    },
+    "desktopHallToCollectionStream": {
+      "frames": 128,
+      "durationMs": 2133,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 19.57,
+        "totalMB": 27.34
+      },
+      "museumMetrics": {
+        "drawCalls": 293,
+        "triangles": 71117,
+        "geometries": 222,
+        "textures": 20
+      }
+    },
+    "desktopExhibitTo2035Transition": {
+      "frames": 145,
+      "durationMs": 2417,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 25.26,
+        "totalMB": 33.84
+      },
+      "museumMetrics": {
+        "drawCalls": 293,
+        "triangles": 71117,
+        "geometries": 222,
+        "textures": 20
+      }
+    },
+    "desktopHallToGallery01Stream": {
+      "frames": 122,
+      "durationMs": 2033,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 19.8,
+        "totalMB": 33.5
+      },
+      "museumMetrics": {
+        "drawCalls": 135,
+        "triangles": 41401,
+        "geometries": 229,
+        "textures": 20
+      }
+    },
+    "desktopHallToForumStream": {
+      "frames": 123,
+      "durationMs": 2050,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.8,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 20.52,
+        "totalMB": 33.43
+      },
+      "museumMetrics": {
+        "drawCalls": 154,
+        "triangles": 48613,
+        "geometries": 259,
+        "textures": 20
+      }
+    },
+    "mobileEmulatedHallToCollectionStream": {
+      "frames": 129,
+      "durationMs": 2150,
+      "avgFps": 60,
+      "p50Ms": 16.7,
+      "p95Ms": 16.7,
+      "p99Ms": 16.8,
+      "maxMs": 16.8,
+      "memory": {
+        "usedMB": 22.15,
+        "totalMB": 29.47
+      },
+      "museumMetrics": {
+        "drawCalls": 250,
+        "triangles": 58601,
+        "geometries": 171,
+        "textures": 20
+      }
+    }
+  },
+  "streamingAudit": {
+    "collectionWalk": {
+      "elapsedMs": 2162,
+      "requests": [
+        {
+          "url": "/models/architecture/collection-walk.glb",
+          "status": 200,
+          "wireBytes": 276709
+        },
+        {
+          "url": "/models/artifacts/collection-artifacts.glb",
+          "status": 200,
+          "wireBytes": 488645
+        }
+      ]
+    },
+    "gallery01": {
+      "elapsedMs": 2056,
+      "requests": [
+        {
+          "url": "/models/architecture/gallery-module.glb",
+          "status": 200,
+          "wireBytes": 221753
+        }
+      ]
+    },
+    "forum": {
+      "elapsedMs": 2057,
+      "requests": [
+        {
+          "url": "/models/architecture/forum.glb",
+          "status": 200,
+          "wireBytes": 316461
+        }
+      ]
+    }
+  },
+  "viewpoints": [
+    "v01-entrance.png",
+    "v02-central-hall-eye-level.png",
+    "v08-camera-orbit-rotated.png",
+    "v03-chronological-corridor.png",
+    "v04-historical-exhibit-2007.png",
+    "v05-future-exhibit-2035.png",
+    "v06-gallery-passage.png",
+    "v07-forum-possibilities.png"
+  ],
+  "consoleWarnings": [],
+  "consoleErrors": [],
+  "pageErrors": []
+}
