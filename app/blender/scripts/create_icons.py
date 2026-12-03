@@ -1,7 +1,7 @@
 from PIL import Image, ImageDraw
 import math, os
 
-OUT='/mnt/agents/output/app/public/icons'
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','public','icons')  # portable (CL-001)
 os.makedirs(OUT,exist_ok=True)
 S=1024
 im=Image.new('RGB',(S,S),'#173D2E')

@@ -4,17 +4,25 @@ import os
 import json
 from mathutils import Vector
 
-ROOT = "/mnt/agents/output/app"
-EXPORT = os.path.join(ROOT, "public", "models")
-BLEND = os.path.join(ROOT, "blender", "scenes")
-os.makedirs(EXPORT, exist_ok=True)
-os.makedirs(BLEND, exist_ok=True)
+# LEGACY baseline builder (Collection Walk, gallery module, Forum, artifacts).
+# Portable since CL-001: paths derive from this file; an optional `-- --out <dir>` redirects
+# every output (GLBs, .blend, manifest) for dry runs. The Central Hall is now produced by
+# blender/scripts/hall/build_central_hall.py; this script no longer overwrites central-hall.glb
+# unless `-- --legacy-hall` is passed (and then only inside --out).
+import sys
 
-bpy.ops.object.select_all(action='SELECT')
-bpy.ops.object.delete(use_global=False)
-for block in bpy.data.collections:
-    if block.name != "Collection" and block.users == 0:
-        bpy.data.collections.remove(block)
+ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+OUT_ROOT = os.path.abspath(ARGV[ARGV.index("--out") + 1]) if "--out" in ARGV else ROOT
+EXPORT = os.path.join(OUT_ROOT, "public", "models")
+BLEND = os.path.join(OUT_ROOT, "blender", "scenes")
+os.makedirs(os.path.join(EXPORT, "architecture"), exist_ok=True)
+os.makedirs(os.path.join(EXPORT, "artifacts"), exist_ok=True)
+os.makedirs(BLEND, exist_ok=True)
+os.makedirs(os.path.join(OUT_ROOT, "blender", "exports"), exist_ok=True)
+
+# Start from an empty factory file instead of deleting objects from whatever file is open.
+bpy.ops.wm.read_factory_settings(use_empty=True)
 
 scene = bpy.context.scene
 scene.unit_settings.system = 'METRIC'
@@ -401,7 +409,8 @@ anchor('CAM_FORUM',(0,-18,3.6),FORUM)
 anchor('HOTSPOT_FORUM',(0,-28,2.3),FORUM)
 
 # Export modular originals before cloning
-export_collection(CENTRAL, os.path.join(EXPORT,'architecture','central-hall.glb'))
+if "--legacy-hall" in ARGV and OUT_ROOT != ROOT:
+    export_collection(CENTRAL, os.path.join(EXPORT,'architecture','central-hall.legacy.glb'))
 export_collection(WALK, os.path.join(EXPORT,'architecture','collection-walk.glb'))
 export_collection(GALLERY, os.path.join(EXPORT,'architecture','gallery-module.glb'))
 export_collection(FORUM, os.path.join(EXPORT,'architecture','forum.glb'))
@@ -475,6 +484,12 @@ manifest = {
 for idx,deg in enumerate((0,55,145,205,325),start=1):
     a=math.radians(deg)
     manifest['galleries'].append({'id':idx,'angle':deg,'blenderPosition':[25.2*math.cos(a),25.2*math.sin(a),0],'blenderRotationZ':a-math.pi/2})
-with open(os.path.join(ROOT,'blender','exports','manifest.json'),'w') as f:
+# Merge into the manifest so asset records written by write_asset_record.py survive.
+manifest_path = os.path.join(OUT_ROOT,'blender','exports','manifest.json')
+if os.path.exists(manifest_path):
+    existing = json.load(open(manifest_path))
+    existing.update(manifest)
+    manifest = existing
+with open(manifest_path,'w') as f:
     json.dump(manifest,f,indent=2)
 print('MUSEUM_BUILD_COMPLETE', len(bpy.data.objects), 'objects')
