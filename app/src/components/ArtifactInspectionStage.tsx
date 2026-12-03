@@ -415,7 +415,7 @@ export function ArtifactInspectionStage({ artifact }: { artifact: Artifact }) {
           <canvas
             ref={canvasRef}
             className="artifact-stage__canvas"
-            aria-label={`Interactive 3D archival sculpture for ${artifact.title}. Drag to rotate with momentum.`}
+            aria-label={`Editorial visual metaphor sculpture for ${artifact.title} (not a scientific 3D scan). Drag to rotate with momentum.`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -423,7 +423,9 @@ export function ArtifactInspectionStage({ artifact }: { artifact: Artifact }) {
             onClick={impulseSpin}
           />
           <span className="artifact-stage__caption">
-            {exploded && facts ? facts.layers.join(' · ') : 'Drag or click sculpture · spring momentum'}
+            {exploded && facts
+              ? `Editorial metaphor · ${facts.layers.join(' · ')}`
+              : 'Editorial visual metaphor · drag to rotate'}
           </span>
         </div>
 
@@ -464,7 +466,7 @@ export function ArtifactInspectionStage({ artifact }: { artifact: Artifact }) {
           onClick={() => setFlipped((v) => !v)}
         >
           <FlipHorizontal2 size={14} aria-hidden="true" />
-          <span>{flipped ? '3D Sculpture' : 'Flip 2006↔2046'}</span>
+          <span>{flipped ? 'Visual Metaphor' : 'Flip 2006↔2046'}</span>
         </button>
         {!reducedMotion && (
           <button
