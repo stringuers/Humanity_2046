@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Headphones, MapPin, Pause, Play, RotateCcw, X } from 'lucide-react'
-import { artifacts, getArtifact, timelineYears } from '@/data/artifacts'
+import { artifacts, getArtifact } from '@/data/artifacts'
 import { galleryRooms, roomById, rooms } from '@/data/rooms'
-import { useMuseumStore, useMemoryProgress } from '@/store/museumStore'
+import { useMuseumStore } from '@/store/museumStore'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { AnnualArchive } from './AnnualArchive'
+import { ThematicDirectory } from './ThematicDirectory'
+import { ExhibitEvidence } from './ExhibitEvidence'
+import type { Artifact } from '@/types/museum'
 
 function CloseButton() {
   const close = useMuseumStore((state) => state.closePanel)
@@ -15,28 +19,25 @@ function CloseButton() {
 }
 
 function MapPanel() {
-  const discovered = useMuseumStore((state) => state.discoveredRooms)
   const travel = useMuseumStore((state) => state.travel)
   const current = useMuseumStore((state) => state.room)
   return (
     <>
       <DialogTitle className="modal-title">Museum map</DialogTitle>
       <DialogDescription className="modal-description">
-        Return instantly to any space you have discovered. Sealed spaces can first be reached through their doorway in the Central Hall.
+        Choose any museum space to travel there directly. Challenge galleries are preludes awaiting their official briefs.
       </DialogDescription>
       <div className="floorplan" aria-label="Museum floor plan">
         <div className="floorplan__hall" />
         <div className="floorplan__walk" />
         {rooms.map((room) => {
-          const unlocked = discovered.includes(room.id)
           return (
             <button
               key={room.id}
               className={`floorplan__room ${current === room.id ? 'is-current' : ''}`}
               style={{ left: `${room.map[0]}%`, top: `${room.map[1]}%`, '--room-accent': room.accent } as React.CSSProperties}
-              disabled={!unlocked}
               onClick={() => travel(room.id)}
-              aria-label={`${room.shortTitle}${unlocked ? '' : ', not yet discovered'}`}
+              aria-label={`Travel to ${room.shortTitle}`}
             >
               <MapPin size={14} />
               <span>{room.shortTitle}</span>
@@ -44,7 +45,7 @@ function MapPanel() {
           )
         })}
       </div>
-      <div className="map-key"><span><i className="key-discovered" /> Discovered</span><span><i /> Not yet discovered</span></div>
+      <p className="storage-note">All spaces are available from the start. Exploration is never timed.</p>
     </>
   )
 }
@@ -71,47 +72,25 @@ function CollectionPanel() {
             <span className="collection-item__year">{artifact.year}</span>
             <span className="collection-item__body">
               <strong>{artifact.title}</strong>
-              <small>{artifact.collection} · {artifact.speculative ? 'Speculative fiction' : 'Documented history'}</small>
+              <small>{artifact.collection} · {artifact.evidenceStatus ?? 'UNRESOLVED'}</small>
             </span>
             {viewed.includes(artifact.id) ? <Check size={17} /> : <ArrowRight size={17} />}
           </button>
         ))}
       </div>
+      <ThematicDirectory />
     </>
   )
 }
 
 function TimelinePanel() {
-  const openArtifact = useMuseumStore((state) => state.openArtifact)
-  const { percent, viewed, surveyed } = useMemoryProgress()
   return (
     <>
       <DialogTitle className="modal-title">The living timeline</DialogTitle>
       <DialogDescription className="modal-description">
         The archive begins in 2006 and reaches toward 2046. Documented events and imagined futures share a structure, never the same label.
       </DialogDescription>
-      <div className="memory-integrity">
-        <div><strong>{percent}%</strong><span>memory integrity</span></div>
-        <div className="memory-integrity__track"><i style={{ width: `${percent}%` }} /></div>
-        <p>{viewed} of 6 collection memories · {surveyed} of 5 gallery thresholds</p>
-      </div>
-      <div className="timeline-list">
-        {timelineYears.map((year) => {
-          const artifact = artifacts.find((item) => item.year === year)
-          if (!artifact) {
-            return (
-              <div className="timeline-event timeline-event--empty" key={year}>
-                <span>{year}</span><div><strong>{year === 2006 ? 'The archive opens' : 'A memory still forming'}</strong><small>{year === 2006 ? 'The museum’s chronological horizon begins.' : 'Your return point remains beyond the collection.'}</small></div>
-              </div>
-            )
-          }
-          return (
-            <button className="timeline-event" key={year} onClick={() => openArtifact(artifact.id)}>
-              <span>{year}</span><div><strong>{artifact.title}</strong><small>{artifact.speculative ? 'Speculative fiction' : artifact.collection}</small></div><ArrowRight size={17} />
-            </button>
-          )
-        })}
-      </div>
+      <AnnualArchive />
     </>
   )
 }
@@ -138,10 +117,7 @@ function GalleryPanel() {
           ? 'The integration point is stable. The actual mechanic remains intentionally unbuilt until its official statement is supplied.'
           : 'Restore this doorway to reserve its place in the shared story. This does not claim to complete the missing challenge.'}</p>
       </div>
-      <div className="integration-note">
-        <span>Prepared integration points</span>
-        <code>NAV_GALLERY_0{index}</code><code>HOTSPOT_CHALLENGE_0{index}</code><code>2D_INTERFACE_SLOT</code>
-      </div>
+
       {!isSurveyed && <button className="button button--gold button--wide" onClick={() => survey(room.id)}>Restore the threshold</button>}
       <button className="button button--ghost button--wide" onClick={() => travel('hall')}><ArrowLeft size={16} /> Return to Central Hall</button>
     </>
@@ -196,15 +172,17 @@ export function MuseumPanels() {
 
 export function ArtifactNotice() {
   const selected = useMuseumStore((state) => state.selectedArtifact)
+  const artifact = getArtifact(selected)
+  return artifact ? <ArtifactNoticeContent key={artifact.id} artifact={artifact} /> : null
+}
+
+function ArtifactNoticeContent({ artifact }: { artifact: Artifact }) {
   const close = useMuseumStore((state) => state.closeArtifact)
   const openArtifact = useMuseumStore((state) => state.openArtifact)
   const [speaking, setSpeaking] = useState(false)
-  const artifact = getArtifact(selected)
   useEffect(() => {
-    setSpeaking(false)
     return () => window.speechSynthesis?.cancel()
-  }, [selected])
-  if (!artifact) return null
+  }, [])
   const index = artifacts.findIndex((item) => item.id === artifact.id)
 
   const speak = () => {
@@ -229,7 +207,7 @@ export function ArtifactNotice() {
       {artifact.speculative && <div className="fiction-label">Speculative fiction · not a documented achievement</div>}
       <h2 id="artifact-title">{artifact.title}</h2>
       <p className="artifact-people">{artifact.people}</p>
-      <div className="artifact-notice__copy"><p>{artifact.story}</p><h3>Why it matters</h3><p>{artifact.impact}</p></div>
+      <div className="artifact-notice__copy"><p>{artifact.story}</p><h3>Why it matters</h3><p>{artifact.impact}</p><ExhibitEvidence artifact={artifact} /></div>
       {'speechSynthesis' in window && <button className="listen-button" onClick={speak}><Headphones size={17} /> {speaking ? 'Stop audio notice' : 'Listen to this notice'} {speaking ? <Pause size={15} /> : <Play size={15} />}</button>}
       <div className="artifact-notice__nav">
         <button className="button button--ghost" disabled={index === 0} onClick={() => { window.speechSynthesis?.cancel(); setSpeaking(false); openArtifact(artifacts[index - 1].id) }}><ArrowLeft size={16} /> Previous</button>

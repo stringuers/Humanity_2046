@@ -340,3 +340,44 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Curated archive controls share the museum's material and type palette. */
+.welcome-card h1 { font-size: clamp(48px, 5.5vw, 70px); line-height: .86; letter-spacing: -.035em; }
+.welcome-card h1 em { font-size: 1.3em; }
+.welcome-card__kicker { max-width: 29ch; line-height: 1.6; }
+.annual-archive { display: grid; gap: 22px; margin: 20px 0 28px; }
+.annual-zone h3, .annual-selection h3 { margin: 0 0 6px; font: 600 22px/1.2 'Cormorant Garamond', serif; }
+.annual-zone p { margin: 0 0 10px; color: #415349; font-size: 12px; line-height: 1.6; }
+.annual-years { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.annual-years button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; padding: 10px; color: #173d2e; background: transparent; border: 1px solid #939d8d; border-radius: 3px; font-size: 12px; }
+.annual-years button:hover { background: #e1e5d9; }
+.annual-years button.is-selected { color: #f4efe4; background: #173d2e; border-color: #173d2e; }
+.annual-years button span { font-size: 11px; }
+.annual-selection { padding: 16px 0; border-top: 1px solid #b7bfad; }
+.annual-selection > p { margin: 0; color: #415349; font-size: 13px; }
+.annual-exhibits button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: transparent; color: #173d2e; text-align: left; }
+.annual-exhibits button span { display: grid; gap: 3px; }
+.annual-exhibits strong { font: 600 24px/1.15 'Cormorant Garamond', serif; }
+.annual-exhibits small { font-size: 10px; letter-spacing: .06em; }
+.thematic-directory { margin-top: 28px; padding-top: 22px; border-top: 1px solid #b7bfad; }
+.thematic-directory h2 { margin: 0 0 8px; font: 600 28px/1.15 'Cormorant Garamond', serif; }
+.thematic-directory > p, .thematic-list p { font-size: 12px; line-height: 1.7; color: #415349; }
+.thematic-list { display: grid; margin-top: 14px; }
+.thematic-list details { border-bottom: 1px solid #b7bfad; }
+.thematic-list summary { padding: 14px 0; min-height: 48px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.thematic-list summary span { float: right; margin-left: 12px; font-size: 10px; color: #526359; font-weight: 400; }
+.thematic-list .text-button { display: flex; text-align: left; }
+.thematic-list summary:focus-visible { outline: 2px solid #80632f; outline-offset: 3px; }
+.exhibit-evidence { margin-top: 24px; padding-top: 18px; border-top: 1px solid #b7bfad; }
+.exhibit-evidence h3 { margin: 18px 0 6px; font: 600 22px/1.2 'Cormorant Garamond', serif; }
+.exhibit-evidence p { color: #34473c; font-size: 13px; line-height: 1.75; }
+.exhibit-evidence .evidence-status { display: inline-block; padding: 6px 9px; margin: 0; color: #f4efe4; background: #173d2e; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+.exhibit-evidence .evidence-status--future { color: #3b2b10; background: #e3c995; }
+.exhibit-evidence ul { margin: 8px 0 0; padding-left: 20px; }
+.exhibit-evidence li { margin: 8px 0; font-size: 12px; }
+.exhibit-evidence a { color: #173d2e; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .welcome-card h1 { font-size: clamp(43px, 10vw, 60px); }
+  .thematic-list summary span { float: none; display: block; margin: 4px 0 0 17px; }
+  .annual-years { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); }
+}

@@ -3,6 +3,7 @@ import { artifacts } from '@/data/artifacts'
 import { galleryRooms, roomById } from '@/data/rooms'
 import { useMuseumStore, useMemoryProgress } from '@/store/museumStore'
 import { ArtifactNotice, MuseumPanels } from './MuseumPanels'
+import { AnnualSelection } from './AnnualArchive'
 
 function MuseumHeader() {
   const roomId = useMuseumStore((state) => state.room)
@@ -21,7 +22,7 @@ function MuseumHeader() {
     <header className="museum-header">
       <button className="brand" onClick={() => travel('hall')} aria-label="Return to the Central Hall">
         <span className="brand__mark" aria-hidden="true"><i /><i /><i /></span>
-        <span><strong>The Memory <em>of</em> Tomorrow</strong><small>{ready ? room.shortTitle : 'Restoring the archive…'}</small></span>
+        <span><strong>HUMANITY <em>2046</em></strong><small>{ready ? room.shortTitle : 'Restoring the archive…'}</small></span>
       </button>
       <button className="integrity-pill" onClick={() => openPanel('timeline')} aria-label={`Memory integrity ${percent} percent; open timeline`}>
         <span className="integrity-pill__ring" style={{ '--progress': `${percent * 3.6}deg` } as React.CSSProperties}><i>{percent}</i></span>
@@ -41,16 +42,16 @@ function MuseumHeader() {
 function Welcome() {
   const entered = useMuseumStore((state) => state.entered)
   const setEntered = useMuseumStore((state) => state.setEntered)
-  const toggle2d = useMuseumStore((state) => state.toggleMode2d)
+  const setMode2d = useMuseumStore((state) => state.setMode2d)
   if (entered) return null
   return (
     <section className="welcome-card" aria-labelledby="welcome-title">
-      <span className="welcome-card__kicker">An archive outside of time</span>
-      <h1 id="welcome-title">Discover the past.<br /><em>Remember the future.</em></h1>
-      <p>You have returned from 2046, but your memories are disappearing. Rebuild them through the objects—and the possibilities—we leave behind.</p>
+      <span className="welcome-card__kicker">The Living Museum of Humanity’s Achievements</span>
+      <h1 id="welcome-title">HUMANITY<br /><em>2046</em></h1>
+      <p>A journey through 2006–2046. Discover the achievements we can document, the research unfolding now, and futures we may build together.</p>
       <button className="button button--gold" onClick={setEntered}>Enter the museum <ArrowRight size={17} /></button>
-      <button className="text-button" onClick={toggle2d}>Prefer an accessible 2D visit?</button>
-      <span className="welcome-card__hint">Click or tap a destination. No keyboard controls required.</span>
+      <button className="text-button" onClick={() => setMode2d(true)}>Explore in accessible 2D</button>
+      <span className="welcome-card__hint">Explore at your pace. Click, tap or use the keyboard.</span>
     </section>
   )
 }
@@ -59,6 +60,7 @@ function RoomIntroduction() {
   const entered = useMuseumStore((state) => state.entered)
   const roomId = useMuseumStore((state) => state.room)
   const selectedArtifact = useMuseumStore((state) => state.selectedArtifact)
+  const selectedYear = useMuseumStore((state) => state.selectedYear)
   const travel = useMuseumStore((state) => state.travel)
   const openPanel = useMuseumStore((state) => state.openPanel)
   if (!entered || selectedArtifact) return null
@@ -67,10 +69,10 @@ function RoomIntroduction() {
   return (
     <section className="room-intro" key={room.id}>
       <span>{isGallery ? 'Satellite gallery' : room.id === 'forum' ? 'The shared conclusion' : 'The Memory of Tomorrow'}</span>
-      <h1>{room.title}</h1>
-      <p>{room.description}</p>
+      <h1>{room.id === 'collection' && selectedYear !== null ? 'The annual archive' : room.title}</h1>
+      {selectedYear !== null && room.id === 'collection' ? <AnnualSelection /> : <p>{room.description}</p>}
       {room.id === 'hall' && <button className="room-action" onClick={() => travel('collection')}>Enter the Collection Walk <ArrowRight size={16} /></button>}
-      {room.id === 'collection' && <button className="room-action" onClick={() => openPanel('collection')}>Browse the object notices <ArrowRight size={16} /></button>}
+      {room.id === 'collection' && <><button className="room-action" onClick={() => openPanel('timeline')}>Explore all 41 years <ArrowRight size={16} /></button><button className="room-action" onClick={() => openPanel('collection')}>Browse exhibits & themes <ArrowRight size={16} /></button></>}
       {isGallery && <button className="room-action" onClick={() => openPanel('gallery', room.id)}>Approach the incomplete memory <ArrowRight size={16} /></button>}
       {room.id === 'forum' && <button className="room-action" onClick={() => openPanel('timeline')}>Reflect on your journey <ArrowRight size={16} /></button>}
     </section>
