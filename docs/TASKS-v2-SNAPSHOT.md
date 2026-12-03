@@ -1,0 +1,17 @@
+# Task register — Contract v2
+Writer: CODEX. Status requests/claims go in each owner's own document.
+
+| ID | Owner | Priority | Status | Files | Dependencies | Acceptance |
+|---|---|---|---|---|---|---|
+| CX-001 | CODEX | P0 | VERIFIED | setup | none | Existing baseline cb9fc55 and three clean isolated worktrees; do not recreate |
+| CX-002 | CODEX | P0 | VERIFIED | CONTRACTS/TASKS/DECISIONS; docs/IMPLEMENTATION-AUDIT.md | supplied chat directive | Contract v2, explicit scope and assignments; missing official specification recorded |
+| CX-004 | CODEX | P0 | IN_PROGRESS | App.tsx; engine/**; store/**; types/**; data/catalog.ts | Contract v2 | Lazy rendering; direct 2D entry without Canvas/assets; deterministic failure; 2 core lint errors fixed; additive typed catalog/year API; builds and actual browser validation |
+| CL-001 | CLAUDE | P0 | AVAILABLE | blender/**; public/models/**; KineticSculptures.tsx; OliveTrees.tsx; design_assets/** | Contract v2; inspect current assets | Audit Hall before redesign; portable Blender scripts; inspect actual output; 41 annual marker geometry fits Hall; modular optimized GLBs with metadata/licenses/anchors and commit |
+| UI-001 | ANTIGRAVITY | P0 | AVAILABLE | components/**; pages/**; index.css; App.css; use-mobile.ts | Contract v2; catalog API follows CX-004 | Fix all 9 UI lint findings; cinematic HUMANITY 2046 welcome; 41 directly selectable annual markers with 3 zones and empty states; 10 thematic collections represented; 2D content parity; inspect keyboard/mobile/reduced motion; commit |
+| QA-001 | ANTIGRAVITY_CLI | P0 | AVAILABLE | tests/**; audits/**; playwright.config.ts | Contract v2; dependency requests to CODEX | Executable entry/navigation/exhibit/map/year/2D/WebGL and asset-failure tests; no 3D requests on direct 2D entry; accessibility and real cold-network/FPS measurements with environment; classify defects and commit |
+| CX-005 | CODEX | P1 | AVAILABLE | engine/MuseumScene.tsx; engine/MuseumCanvas.tsx | CX-004 | Destination GLBs suspend independently; no global preload; camera tween cleanup; controls and loading readiness work in reduced motion and recovery |
+| CX-006 | CODEX | P1 | AVAILABLE | data/artifacts.ts; types/museum.ts | supplied directive; primary research | Add structured evidence, directly supporting primary sources and uncertainty to six existing exhibits; no invented achievements; request UI rendering of sources |
+| CX-007 | CODEX | P1 | BLOCKED | data challenge contracts; store completion state | actual specification and official challenge briefs | Typed module integration and genuine validated completion separate from threshold surveys; exact official requirements before compliance claim |
+| CX-003 | CODEX | P1 | BLOCKED | integration engine and shared ledger | owner handoffs with commits | Review and integrate incrementally; check ownership/diff, types/build, tests and visual results; record SHA and limitations |
+
+All paths above are under app/ unless root docs specified. Core API implementation is in progress; other agents may audit immediately and prepare against Contract v2. They must read CODEX.md for the API commit before consuming it. No external agent has claimed work yet. Do not mutate another owner's files. Existing 9 UI lint errors remain UI-owned, 2 engine errors CODEX-owned. Complete product/competition verification is blocked on the actual specification; bounded tasks here are authorized by the supplied directive.

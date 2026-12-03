@@ -3,6 +3,9 @@ import type { Artifact } from '@/types/museum'
 export const artifacts: Artifact[] = [
   {
     id: 'personal-interface',
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [{ title: 'Apple: original iPhone announcement, 9 January 2007', url: 'https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/' }],
+    limitations: 'This manufacturer announcement establishes the introduction and advertised features. It is a promotional source, not independent evidence for every claim about social impact.',
     year: 2007,
     title: 'The Personal Interface',
     collection: 'Communication',
@@ -15,6 +18,9 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'genome-editors',
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [{ title: 'Jinek et al. (2012): programmable RNA-guided DNA cleavage', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6286148/' }],
+    limitations: 'The 2012 paper demonstrates a programmable molecular mechanism. It does not establish that any particular treatment is safe, effective or approved.',
     year: 2012,
     title: 'A Sentence in the Genome',
     collection: 'Life sciences',
@@ -27,6 +33,9 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'pluto-encounter',
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [{ title: 'NASA: New Horizons Pluto encounter, 14 July 2015', url: 'https://www.nasa.gov/news-release/nasas-three-billion-mile-journey-to-pluto-reaches-historic-encounter/' }],
+    limitations: 'The source documents the flyby and early observations. It is not a complete record of all subsequent scientific analysis.',
     year: 2015,
     title: 'The Long Way to Pluto',
     collection: 'Human adventure',
@@ -39,6 +48,9 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'learning-machine',
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [{ title: 'DeepMind: contemporaneous AlphaGo–Lee Sedol match updates', url: 'https://blog.google/innovation-and-ai/products/alphagos-ultimate-challenge/' }],
+    limitations: 'The match establishes performance in Go. It does not demonstrate general human understanding. The source is the system developer’s account.',
     year: 2016,
     title: 'The Machine That Learned Go',
     collection: 'Intelligence',
@@ -51,6 +63,9 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'golden-eye',
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [{ title: 'NASA: Webb’s first science images, July 2022', url: 'https://science.nasa.gov/mission/webb/webbs-first-images/' }],
+    limitations: 'These releases document the first science images and data. Interpretations of particular galaxies and atmospheres require the corresponding research, not an image alone.',
     year: 2022,
     title: 'A Golden Eye on Deep Time',
     collection: 'Discovery',
@@ -63,6 +78,9 @@ export const artifacts: Artifact[] = [
   },
   {
     id: 'ocean-commons',
+    evidenceStatus: 'SPECULATIVE FUTURE',
+    sources: [],
+    limitations: 'An original fictional scenario for discussion. The date is a narrative setting, not a forecast or a verified milestone; the imagined institutions and outcomes are unproven.',
     year: 2035,
     title: 'The Ocean Commons',
     collection: 'Possible futures',
@@ -75,6 +93,8 @@ export const artifacts: Artifact[] = [
   },
 ]
 
+// Legacy physical sculpture scaffold. The complete annual navigation catalog
+// lives in catalog.ts; expanding this array requires a matching geometry update.
 export const timelineYears = [2006, ...artifacts.map((artifact) => artifact.year), 2046]
 
 export const getArtifact = (id: string | null) => artifacts.find((artifact) => artifact.id === id)

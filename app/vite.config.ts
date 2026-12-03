@@ -25,10 +25,21 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['models/**/*', 'icons/**/*'],
+        // Visiting the lightweight museum must not precache every 3D room.
+        globPatterns: ['icons/**/*'],
         globIgnores: ['**/index.html'],
         navigateFallback: null,
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.includes('/models/'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'museum-visited-models-v1',
+              networkTimeoutSeconds: 3,
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 32, maxAgeSeconds: 7 * 24 * 60 * 60 },
+            },
+          },
           {
             urlPattern: ({ request }) => request.mode === 'navigate',
             handler: 'NetworkOnly',

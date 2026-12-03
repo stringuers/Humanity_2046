@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Clone, Html, OrbitControls, useGLTF } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
@@ -9,8 +9,9 @@ import { artifacts } from '@/data/artifacts'
 import { roomById, rooms } from '@/data/rooms'
 import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
 import { useMuseumStore } from '@/store/museumStore'
-import { GallerySculptures, PossibilityTree, TimelineSculpture } from './KineticSculptures'
+import { GalleryArchive, PossibilityTree, TimelineSculpture } from './KineticSculptures'
 import { OliveTrees } from './OliveTrees'
+import type { Room } from '@/types/museum'
 
 const architecturePath = `${import.meta.env.BASE_URL}models/architecture/`
 const artifactYears: Record<string, string> = {
@@ -25,6 +26,7 @@ const artifactYears: Record<string, string> = {
 function CameraDirector() {
   const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((state) => state.camera)
+  const invalidate = useThree((state) => state.invalidate)
   const roomId = useMuseumStore((state) => state.room)
   const selectedId = useMuseumStore((state) => state.selectedArtifact)
   const reducedMotion = useEffectiveReducedMotion()
@@ -47,6 +49,7 @@ function CameraDirector() {
       camera.position.copy(position)
       controls.current.target.copy(target)
       controls.current.update()
+      invalidate()
       return
     }
     gsap.to(camera.position, {
@@ -65,7 +68,12 @@ function CameraDirector() {
       ease: 'power3.inOut',
       onUpdate: () => controls.current?.update(),
     })
-  }, [camera, reducedMotion, roomId, selectedId])
+    const controlTarget = controls.current.target
+    return () => {
+      gsap.killTweensOf(camera.position)
+      gsap.killTweensOf(controlTarget)
+    }
+  }, [camera, invalidate, reducedMotion, roomId, selectedId])
 
   return (
     <OrbitControls
@@ -139,6 +147,7 @@ function ArtifactCollection() {
     <group name="Collection_Exhibits">
       <primitive
         object={gltf.scene}
+        dispose={null}
         onClick={selectMesh}
         onPointerOver={(event: ThreeEvent<PointerEvent>) => {
           event.stopPropagation()
@@ -169,6 +178,8 @@ function ArtifactCollection() {
 }
 
 function SceneReadiness() {
+  // The Hall and selected destination must both resolve before declaring ready.
+  useGLTF(`${architecturePath}central-hall.glb`)
   const setReady = useMuseumStore((state) => state.setSceneReady)
   const gl = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
@@ -185,11 +196,14 @@ function SceneReadiness() {
       window.__SCENE_READY__ = false
       delete window.__seek
       delete window.__MUSEUM_TIME__
+      delete window.__MUSEUM_METRICS__
+      setReady(false)
     }
   }, [invalidate, setReady])
 
   useFrame(() => {
     frames.current += 1
+    if (frames.current < 3) invalidate()
     if (frames.current === 3) {
       window.__SCENE_READY__ = true
       setReady(true)
@@ -208,23 +222,36 @@ function SceneReadiness() {
   return null
 }
 
-export function MuseumScene() {
-  const hall = useGLTF(`${architecturePath}central-hall.glb`)
-  const walk = useGLTF(`${architecturePath}collection-walk.glb`)
-  const gallery = useGLTF(`${architecturePath}gallery-module.glb`)
-  const forum = useGLTF(`${architecturePath}forum.glb`)
-  const galleryRooms = useMemo(() => rooms.filter((room) => room.id.startsWith('gallery-')), [])
-
+function ArchitectureModel({ file, room }: { file: string; room?: Room }) {
+  const { scene } = useGLTF(`${architecturePath}${file}`)
   useEffect(() => {
-    for (const scene of [hall.scene, walk.scene, gallery.scene, forum.scene]) {
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.receiveShadow = true
-          object.castShadow = false
-        }
-      })
-    }
-  }, [forum.scene, gallery.scene, hall.scene, walk.scene])
+    scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.receiveShadow = true
+        object.castShadow = false
+      }
+    })
+  }, [scene])
+  return room
+    ? <Clone object={scene} position={room.position} rotation={[0, room.rotationY ?? 0, 0]} dispose={null} />
+    : <primitive object={scene} dispose={null} />
+}
+
+function Destination({ room }: { room: Room }) {
+  if (room.id === 'collection') return <><ArchitectureModel file="collection-walk.glb" /><ArtifactCollection /></>
+  if (room.id === 'forum') return <><ArchitectureModel file="forum.glb" /><PossibilityTree /></>
+  if (room.id.startsWith('gallery-')) return (
+    <>
+      <ArchitectureModel file="gallery-module.glb" room={room} />
+      <group position={room.position} rotation={[0, room.rotationY ?? 0, 0]}><GalleryArchive room={room} /></group>
+    </>
+  )
+  return null
+}
+
+export function MuseumScene() {
+  const roomId = useMuseumStore((state) => state.room)
+  const room = roomById(roomId)
 
   return (
     <>
@@ -254,35 +281,21 @@ export function MuseumScene() {
         <meshStandardMaterial color="#C9C1B1" roughness={0.95} />
       </mesh>
 
-      <primitive object={hall.scene} />
-      <primitive object={walk.scene} />
-      <primitive object={forum.scene} />
-      {galleryRooms.map((room) => (
-        <Clone key={room.id} object={gallery.scene} position={room.position} rotation={[0, room.rotationY ?? 0, 0]} />
-      ))}
-
-      <TimelineSculpture />
-      <ArtifactCollection />
-      <GallerySculptures />
-      <PossibilityTree />
+      <Suspense fallback={null}>
+        <ArchitectureModel file="central-hall.glb" />
+        <TimelineSculpture />
+      </Suspense>
+      <Suspense key={roomId} fallback={null}>
+        <Destination room={room} />
+        <SceneReadiness />
+      </Suspense>
       <OliveTrees />
       <RoomHotspots />
       <CameraDirector />
-      <SceneReadiness />
       <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={0.38} luminanceThreshold={1.05} luminanceSmoothing={0.35} />
         <Vignette eskil={false} offset={0.18} darkness={0.24} />
       </EffectComposer>
     </>
   )
-}
-
-for (const path of [
-  `${architecturePath}central-hall.glb`,
-  `${architecturePath}collection-walk.glb`,
-  `${architecturePath}gallery-module.glb`,
-  `${architecturePath}forum.glb`,
-  `${import.meta.env.BASE_URL}models/artifacts/collection-artifacts.glb`,
-]) {
-  useGLTF.preload(path)
 }

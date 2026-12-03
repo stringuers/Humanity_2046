@@ -1,9 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { AccessibleMuseum } from '@/components/AccessibleMuseum'
 import { MuseumInterface } from '@/components/MuseumInterface'
-import { MuseumCanvas } from '@/engine/MuseumCanvas'
 import { MuseumBoundary } from '@/engine/MuseumBoundary'
 import { useAmbientSound } from '@/hooks/useAmbientSound'
 import { useMuseumStore } from '@/store/museumStore'
+
+const MuseumCanvas = lazy(() => import('@/engine/MuseumCanvas').then((module) => ({ default: module.MuseumCanvas })))
 
 export default function App() {
   const mode2d = useMuseumStore((state) => state.mode2d)
@@ -13,13 +15,16 @@ export default function App() {
   return (
     <main className={`museum-app ${mode2d ? 'is-2d' : ''}`}>
       {!mode2d && <button className="skip-link" onClick={toggleMode2d}>Switch to accessible 2D museum</button>}
-      <div className="museum-3d-layer" aria-hidden={mode2d} inert={mode2d ? true : undefined}>
-        <MuseumBoundary>
-          <MuseumCanvas />
+      {mode2d ? <AccessibleMuseum /> : (
+        <div className="museum-3d-layer">
+          <MuseumBoundary>
+            <Suspense fallback={<p role="status">Opening the 3D museum…</p>}>
+              <MuseumCanvas />
+            </Suspense>
+          </MuseumBoundary>
           <MuseumInterface />
-        </MuseumBoundary>
-      </div>
-      {mode2d && <AccessibleMuseum />}
+        </div>
+      )}
     </main>
   )
 }

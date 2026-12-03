@@ -10,6 +10,35 @@ export type RoomId =
 
 export type PanelId = 'map' | 'collection' | 'settings' | 'timeline' | 'gallery' | null
 
+export type EvidenceStatus =
+  | 'VERIFIED HISTORY'
+  | 'CURRENT RESEARCH'
+  | 'PLAUSIBLE SCENARIO'
+  | 'SPECULATIVE FUTURE'
+  | 'UNRESOLVED'
+
+export type TimelineZone = 'documented-period' | 'research-and-scenarios' | 'speculative-horizon'
+
+export interface AnnualMarker {
+  year: number
+  zone: TimelineZone
+  artifactIds: string[]
+}
+
+export interface ThematicCollection {
+  id: string
+  title: string
+  artifactIds: string[]
+  status: 'represented' | 'implemented'
+}
+
+export interface ChallengeSlot {
+  id: string
+  roomId: RoomId
+  status: 'awaiting-official-brief'
+  officialStatement: null
+}
+
 export interface Artifact {
   id: string
   year: number
@@ -21,6 +50,9 @@ export interface Artifact {
   speculative: boolean
   position: [number, number, number]
   color: string
+  evidenceStatus?: EvidenceStatus
+  sources?: { title: string; url: string }[]
+  limitations?: string
 }
 
 export interface Room {

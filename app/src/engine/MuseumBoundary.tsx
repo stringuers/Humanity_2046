@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { useMuseumStore } from '@/store/museumStore'
 
 interface Props { children: ReactNode }
@@ -11,8 +11,8 @@ export class MuseumBoundary extends Component<Props, State> {
     return { failed: true }
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    useMuseumStore.getState().toggleMode2d()
+  componentDidCatch() {
+    useMuseumStore.getState().setMode2d(true)
   }
 
   render() {
