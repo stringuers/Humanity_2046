@@ -1,0 +1,288 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { Clone, Html, OrbitControls, useGLTF } from '@react-three/drei'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
+import * as THREE from 'three'
+import { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import gsap from 'gsap'
+import { artifacts } from '@/data/artifacts'
+import { roomById, rooms } from '@/data/rooms'
+import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
+import { useMuseumStore } from '@/store/museumStore'
+import { GallerySculptures, PossibilityTree, TimelineSculpture } from './KineticSculptures'
+import { OliveTrees } from './OliveTrees'
+
+const architecturePath = `${import.meta.env.BASE_URL}models/architecture/`
+const artifactYears: Record<string, string> = {
+  '2007': 'personal-interface',
+  '2012': 'genome-editors',
+  '2015': 'pluto-encounter',
+  '2016': 'learning-machine',
+  '2022': 'golden-eye',
+  '2035': 'ocean-commons',
+}
+
+function CameraDirector() {
+  const controls = useRef<OrbitControlsImpl>(null)
+  const camera = useThree((state) => state.camera)
+  const roomId = useMuseumStore((state) => state.room)
+  const selectedId = useMuseumStore((state) => state.selectedArtifact)
+  const reducedMotion = useEffectiveReducedMotion()
+
+  useEffect(() => {
+    const room = roomById(roomId)
+    const artifact = artifacts.find((item) => item.id === selectedId)
+    const destination = artifact
+      ? {
+          camera: [artifact.position[0] * 0.35, 3.15, artifact.position[2] + 4.4] as [number, number, number],
+          target: artifact.position,
+        }
+      : room
+    const target = new THREE.Vector3(...destination.target)
+    const position = new THREE.Vector3(...destination.camera)
+    if (!controls.current) return
+    gsap.killTweensOf(camera.position)
+    gsap.killTweensOf(controls.current.target)
+    if (reducedMotion || new URLSearchParams(window.location.search).has('capture')) {
+      camera.position.copy(position)
+      controls.current.target.copy(target)
+      controls.current.update()
+      return
+    }
+    gsap.to(camera.position, {
+      x: position.x,
+      y: position.y,
+      z: position.z,
+      duration: 1.45,
+      ease: 'power3.inOut',
+      onUpdate: () => controls.current?.update(),
+    })
+    gsap.to(controls.current.target, {
+      x: target.x,
+      y: target.y,
+      z: target.z,
+      duration: 1.45,
+      ease: 'power3.inOut',
+      onUpdate: () => controls.current?.update(),
+    })
+  }, [camera, reducedMotion, roomId, selectedId])
+
+  return (
+    <OrbitControls
+      ref={controls}
+      makeDefault
+      enablePan={false}
+      enableZoom={false}
+      enableDamping
+      dampingFactor={0.06}
+      rotateSpeed={0.28}
+      minPolarAngle={0.58}
+      maxPolarAngle={1.62}
+      target={roomById('hall').target}
+    />
+  )
+}
+
+function RoomHotspots() {
+  const currentRoom = useMuseumStore((state) => state.room)
+  const travel = useMuseumStore((state) => state.travel)
+  if (currentRoom !== 'hall') return null
+
+  return (
+    <group name="Museum_Destinations">
+      {rooms
+        .filter((room) => room.id !== 'hall')
+        .map((room) => {
+          const angle = ((room.angle ?? (room.id === 'collection' ? 90 : 270)) * Math.PI) / 180
+          const radius = 12.6
+          const position: [number, number, number] = [radius * Math.cos(angle), 2.25, -radius * Math.sin(angle)]
+          return (
+            <Html key={room.id} position={position} center distanceFactor={22} zIndexRange={[14, 0]}>
+              <button className="destination" onClick={() => travel(room.id)}>
+                <span className="destination__marker" style={{ backgroundColor: room.accent }} />
+                <span>{room.shortTitle}</span>
+                <small>{room.id.startsWith('gallery') ? 'Challenge gallery' : room.id === 'forum' ? 'Shared finale' : 'Main collection'}</small>
+              </button>
+            </Html>
+          )
+        })}
+    </group>
+  )
+}
+
+function ArtifactCollection() {
+  const gltf = useGLTF(`${import.meta.env.BASE_URL}models/artifacts/collection-artifacts.glb`)
+  const currentRoom = useMuseumStore((state) => state.room)
+  const selectedId = useMuseumStore((state) => state.selectedArtifact)
+  const openArtifact = useMuseumStore((state) => state.openArtifact)
+  const viewed = useMuseumStore((state) => state.viewedArtifacts)
+
+  useEffect(() => {
+    gltf.scene.traverse((object) => {
+      if (object instanceof THREE.Mesh) {
+        object.castShadow = true
+        object.receiveShadow = true
+      }
+    })
+  }, [gltf.scene])
+
+  const selectMesh = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation()
+    let object: THREE.Object3D | null = event.object
+    while (object && !object.name.startsWith('HOTSPOT_ARTIFACT_')) object = object.parent
+    const year = object?.name.replace('HOTSPOT_ARTIFACT_', '')
+    const id = year ? artifactYears[year] : undefined
+    if (id) openArtifact(id)
+  }
+
+  return (
+    <group name="Collection_Exhibits">
+      <primitive
+        object={gltf.scene}
+        onClick={selectMesh}
+        onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+          event.stopPropagation()
+          document.body.style.cursor = 'pointer'
+        }}
+        onPointerOut={() => (document.body.style.cursor = 'default')}
+      />
+      {currentRoom === 'collection' &&
+        artifacts.map((artifact) => (
+          <group key={artifact.id}>
+            <Html position={[artifact.position[0], 4.35, artifact.position[2]]} center distanceFactor={16} zIndexRange={[14, 0]}>
+              <button
+                className={`artifact-marker ${selectedId === artifact.id ? 'is-active' : ''}`}
+                onClick={() => openArtifact(artifact.id)}
+              >
+                <span>{artifact.year}</span>
+                {artifact.title}
+                {viewed.includes(artifact.id) && <i aria-label="Remembered" />}
+              </button>
+            </Html>
+            {selectedId === artifact.id && (
+              <pointLight position={[artifact.position[0], 3.2, artifact.position[2] + 0.8]} color={artifact.color} intensity={18} distance={6} />
+            )}
+          </group>
+        ))}
+    </group>
+  )
+}
+
+function SceneReadiness() {
+  const setReady = useMuseumStore((state) => state.setSceneReady)
+  const gl = useThree((state) => state.gl)
+  const invalidate = useThree((state) => state.invalidate)
+  const frames = useRef(0)
+
+  useEffect(() => {
+    window.__SCENE_READY__ = frames.current >= 3
+    if (frames.current >= 3) setReady(true)
+    window.__seek = (time: number) => {
+      window.__MUSEUM_TIME__ = time
+      invalidate()
+    }
+    return () => {
+      window.__SCENE_READY__ = false
+      delete window.__seek
+      delete window.__MUSEUM_TIME__
+    }
+  }, [invalidate, setReady])
+
+  useFrame(() => {
+    frames.current += 1
+    if (frames.current === 3) {
+      window.__SCENE_READY__ = true
+      setReady(true)
+      invalidate()
+    }
+    if (frames.current === 12) {
+      window.__MUSEUM_METRICS__ = {
+        drawCalls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+        geometries: gl.info.memory.geometries,
+        textures: gl.info.memory.textures,
+      }
+    }
+    gl.info.reset()
+  })
+  return null
+}
+
+export function MuseumScene() {
+  const hall = useGLTF(`${architecturePath}central-hall.glb`)
+  const walk = useGLTF(`${architecturePath}collection-walk.glb`)
+  const gallery = useGLTF(`${architecturePath}gallery-module.glb`)
+  const forum = useGLTF(`${architecturePath}forum.glb`)
+  const galleryRooms = useMemo(() => rooms.filter((room) => room.id.startsWith('gallery-')), [])
+
+  useEffect(() => {
+    for (const scene of [hall.scene, walk.scene, gallery.scene, forum.scene]) {
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.receiveShadow = true
+          object.castShadow = false
+        }
+      })
+    }
+  }, [forum.scene, gallery.scene, hall.scene, walk.scene])
+
+  return (
+    <>
+      <color attach="background" args={['#DCE3DA']} />
+      <fog attach="fog" args={['#DCE3DA', 52, 125]} />
+      <hemisphereLight args={['#F8F1DE', '#294238', 1.15]} />
+      <ambientLight intensity={0.22} />
+      <directionalLight
+        position={[-12, 24, 8]}
+        intensity={2.15}
+        color="#FFF1D5"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-32}
+        shadow-camera-right={32}
+        shadow-camera-top={32}
+        shadow-camera-bottom={-32}
+        shadow-camera-far={85}
+        shadow-bias={-0.00025}
+      />
+      <pointLight position={[0, 7, 0]} intensity={24} distance={28} color="#FFE2A6" />
+      <pointLight position={[0, 6, -30]} intensity={34} distance={32} color="#FFF0D0" />
+      <pointLight position={[0, 6, 28]} intensity={28} distance={26} color="#F2CF84" />
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.63, 0]} receiveShadow>
+        <circleGeometry args={[180, 64]} />
+        <meshStandardMaterial color="#C9C1B1" roughness={0.95} />
+      </mesh>
+
+      <primitive object={hall.scene} />
+      <primitive object={walk.scene} />
+      <primitive object={forum.scene} />
+      {galleryRooms.map((room) => (
+        <Clone key={room.id} object={gallery.scene} position={room.position} rotation={[0, room.rotationY ?? 0, 0]} />
+      ))}
+
+      <TimelineSculpture />
+      <ArtifactCollection />
+      <GallerySculptures />
+      <PossibilityTree />
+      <OliveTrees />
+      <RoomHotspots />
+      <CameraDirector />
+      <SceneReadiness />
+      <EffectComposer multisampling={0}>
+        <Bloom mipmapBlur intensity={0.38} luminanceThreshold={1.05} luminanceSmoothing={0.35} />
+        <Vignette eskil={false} offset={0.18} darkness={0.24} />
+      </EffectComposer>
+    </>
+  )
+}
+
+for (const path of [
+  `${architecturePath}central-hall.glb`,
+  `${architecturePath}collection-walk.glb`,
+  `${architecturePath}gallery-module.glb`,
+  `${architecturePath}forum.glb`,
+  `${import.meta.env.BASE_URL}models/artifacts/collection-artifacts.glb`,
+]) {
+  useGLTF.preload(path)
+}

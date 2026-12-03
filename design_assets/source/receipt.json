@@ -1,0 +1,85 @@
+{
+  "id": "01-L1-0359",
+  "name": "橄榄树（打捞复用）",
+  "mode": "original",
+  "revision": "95076335c630fea5d3573805af3443bd015300622cbb6700fdb4883624ebdbcd",
+  "version": "compact-v2+orientation-v1",
+  "sourceSha256": "961b65d342607e0ba3785bcdcd95e4e5e90a5b3a637309919aa14bf99f6028a9",
+  "sourceModule": null,
+  "sourceBytes": 875121,
+  "bytes": 246157,
+  "entryBytes": 7935,
+  "defaultState": "default",
+  "states": [
+    "default"
+  ],
+  "stateBytes": {
+    "default": 237277
+  },
+  "verticesBefore": 27072,
+  "verticesAfter": 27072,
+  "indexedGeometries": 0,
+  "geometryBytesBefore": 649728,
+  "geometryBytesAfter": 649728,
+  "textureBytesBefore": 0,
+  "textureBytesAfter": 0,
+  "exactTextures": 0,
+  "colorTexturesOptimized": [],
+  "geometryReconstructionExact": true,
+  "allStatesPreserved": true,
+  "allMaterialsPreserved": true,
+  "files": {
+    "README.md": {
+      "bytes": 3240,
+      "sha256": "d509c316cbe02cba33e4d3433280fa56012b1427e978c12b3bf84b40d29c534c"
+    },
+    "THREE-LICENSE.txt": {
+      "bytes": 1081,
+      "sha256": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454"
+    },
+    "asset.mjs": {
+      "bytes": 7935,
+      "sha256": "1f10cbba7c6cd25c90bf0efc2d89efbcb6ce9446480102633b581109bdb0de00"
+    },
+    "data.json.gz": {
+      "bytes": 1356,
+      "sha256": "3bb62bb3c6b3f0ac7fc43d2f46f7d508bde2afda6bf3331a8a531420292e59e1"
+    },
+    "loader.mjs": {
+      "bytes": 3198,
+      "sha256": "c4394edfa2f78b47f55304d7126f1e16fd13667107fa2475cfd08c1b300fc42d"
+    },
+    "pack-1.bin.gz": {
+      "bytes": 224869,
+      "sha256": "21f328d13fd2437efb5dfad72deed0f32e3923472080e03f153911b9a113c93f"
+    },
+    "orientation.json": {
+      "bytes": 971,
+      "sha256": "3cadfa8b8ae8f842f5a2c74bd2d1395a6874ef1ff522457a811d9755e3647b5c"
+    },
+    "orientation.mjs": {
+      "bytes": 865,
+      "sha256": "8ffe2e44f6bfef3582a9aa6f4c8cd9b23c819f528d4932cb50ed5ae34521f2cf"
+    }
+  },
+  "relativeDirectory": "01-L1-0359/compact-v2-961b65d34260",
+  "elapsedSeconds": 0.04,
+  "qualification": "original",
+  "reusedFrom": "01-L1-0359/compact-v1-961b65d34260",
+  "reusedReceiptSha256": "56e69410255e791b81c947cdbd161f82cb6e491cd91b0abf7fee38e3eb580527",
+  "textureEncodings": [],
+  "payloadBytes": 239744,
+  "orientationRevision": "2026-10-13",
+  "orientationStatus": "unknown",
+  "predecessor": {
+    "batch": "2026-10-12",
+    "zipSha256": "ab7ab53fa775ab436327ce3d1c8c5e67ba8c040a7b6e3bd6327fd74426e5b5fb",
+    "receiptSha256": "72bfe6a0e7c6c9aeb90a78f17681da91062d794dfd6eea49a1e1993564723a67"
+  },
+  "publicDistributionCleanup": {
+    "version": "public-package-privacy-20261026-v1",
+    "internalPathsOmitted": true,
+    "rightsNoticesPreserved": true,
+    "originalBuildMetricsRetained": true
+  }
+}
