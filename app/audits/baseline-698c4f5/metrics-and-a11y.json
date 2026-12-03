@@ -1,0 +1,1135 @@
+{
+  "timestamp": "2026-12-03T20:54:49.349Z",
+  "environment": {
+    "platform": "darwin 27.2.0 (arm64)",
+    "cpu": "Apple M4",
+    "cores": 10,
+    "memoryGB": 16,
+    "node": "v22.16.0",
+    "browser": "Chrome/158.0.8127.91",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "webgl": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "vendor": "Google Inc. (Apple)",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+    }
+  },
+  "network": {
+    "cold2d": {
+      "loadMs": 410,
+      "requestCount": 12,
+      "totalWireBytes": 235711,
+      "cachedCount": 0,
+      "swCount": 0,
+      "buckets": {
+        "js": 98539,
+        "css": 19702,
+        "fonts": 91148,
+        "glb": 0,
+        "olive": 0,
+        "other": 26322
+      },
+      "items": [
+        {
+          "url": "/?mode=2d",
+          "status": 200,
+          "wireBytes": 1056,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/assets/index-CrS4lwxo.js",
+          "status": 200,
+          "wireBytes": 95811,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/index-gKt2tFd3.css",
+          "status": 200,
+          "wireBytes": 19702,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "css"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "wireBytes": 740,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+          "status": 200,
+          "wireBytes": 2728,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/manrope-latin-400-normal-PaqtzbVb.woff2",
+          "status": 200,
+          "wireBytes": 14428,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2",
+          "status": 200,
+          "wireBytes": 23716,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-400-italic-Dc_OZ8oc.woff2",
+          "status": 200,
+          "wireBytes": 23980,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/manrope-latin-600-normal-4f0koTD-.woff2",
+          "status": 200,
+          "wireBytes": 14492,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/manrope-latin-700-normal-BZp_XxE4.woff2",
+          "status": 200,
+          "wireBytes": 14532,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/icons/icon-192.png",
+          "status": 200,
+          "wireBytes": 24399,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/icons/icon-192.png",
+          "status": 200,
+          "wireBytes": 127,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        }
+      ]
+    },
+    "cold3dHall": {
+      "sceneReadyMs": 980,
+      "requestCount": 19,
+      "totalWireBytes": 1999981,
+      "cachedCount": 0,
+      "swCount": 0,
+      "buckets": {
+        "js": 453883,
+        "css": 19702,
+        "fonts": 114780,
+        "glb": 1377351,
+        "olive": 7943,
+        "other": 26322
+      },
+      "items": [
+        {
+          "url": "/",
+          "status": 200,
+          "wireBytes": 1056,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/assets/index-CrS4lwxo.js",
+          "status": 200,
+          "wireBytes": 95811,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/index-gKt2tFd3.css",
+          "status": 200,
+          "wireBytes": 19702,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "css"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "wireBytes": 740,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+          "status": 200,
+          "wireBytes": 2728,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/MuseumCanvas-YusPzDGF.js",
+          "status": 200,
+          "wireBytes": 355344,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/manrope-latin-400-normal-PaqtzbVb.woff2",
+          "status": 200,
+          "wireBytes": 14428,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2",
+          "status": 200,
+          "wireBytes": 23716,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-400-italic-Dc_OZ8oc.woff2",
+          "status": 200,
+          "wireBytes": 23980,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/manrope-latin-700-normal-BZp_XxE4.woff2",
+          "status": 200,
+          "wireBytes": 14532,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/manrope-latin-600-normal-4f0koTD-.woff2",
+          "status": 200,
+          "wireBytes": 14492,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2",
+          "status": 200,
+          "wireBytes": 23632,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/icons/icon-192.png",
+          "status": 200,
+          "wireBytes": 24399,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/icons/icon-192.png",
+          "status": 200,
+          "wireBytes": 127,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/models/architecture/central-hall.glb",
+          "status": 200,
+          "wireBytes": 1377351,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "glb"
+        },
+        {
+          "url": "/models/olive/asset.mjs",
+          "status": 200,
+          "wireBytes": 3414,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/orientation.mjs",
+          "status": 200,
+          "wireBytes": 1186,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/loader.mjs",
+          "status": 200,
+          "wireBytes": 1691,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/data.json.gz",
+          "status": 200,
+          "wireBytes": 1652,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "olive"
+        }
+      ]
+    },
+    "navCollection": {
+      "elapsedMs": 2998,
+      "requestCount": 2,
+      "totalWireBytes": 765354,
+      "cachedCount": 0,
+      "swCount": 0,
+      "buckets": {
+        "js": 0,
+        "css": 0,
+        "fonts": 0,
+        "glb": 765354,
+        "olive": 0,
+        "other": 0
+      },
+      "items": [
+        {
+          "url": "/models/architecture/collection-walk.glb",
+          "status": 200,
+          "wireBytes": 276709,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "glb"
+        },
+        {
+          "url": "/models/artifacts/collection-artifacts.glb",
+          "status": 200,
+          "wireBytes": 488645,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "glb"
+        }
+      ]
+    },
+    "navGallery01": {
+      "elapsedMs": 2060,
+      "requestCount": 1,
+      "totalWireBytes": 221753,
+      "cachedCount": 0,
+      "swCount": 0,
+      "buckets": {
+        "js": 0,
+        "css": 0,
+        "fonts": 0,
+        "glb": 221753,
+        "olive": 0,
+        "other": 0
+      },
+      "items": [
+        {
+          "url": "/models/architecture/gallery-module.glb",
+          "status": 200,
+          "wireBytes": 221753,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "glb"
+        }
+      ]
+    },
+    "navForum": {
+      "elapsedMs": 2064,
+      "requestCount": 1,
+      "totalWireBytes": 316461,
+      "cachedCount": 0,
+      "swCount": 0,
+      "buckets": {
+        "js": 0,
+        "css": 0,
+        "fonts": 0,
+        "glb": 316461,
+        "olive": 0,
+        "other": 0
+      },
+      "items": [
+        {
+          "url": "/models/architecture/forum.glb",
+          "status": 200,
+          "wireBytes": 316461,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "glb"
+        }
+      ]
+    },
+    "warm3dHall": {
+      "sceneReadyMs": 1626,
+      "requestCount": 17,
+      "totalWireBytes": 1611,
+      "cachedCount": 2,
+      "swCount": 8,
+      "buckets": {
+        "js": 537,
+        "css": 179,
+        "fonts": 895,
+        "glb": 0,
+        "olive": 0,
+        "other": 0
+      },
+      "items": [
+        {
+          "url": "/",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/assets/index-CrS4lwxo.js",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/index-gKt2tFd3.css",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "css"
+        },
+        {
+          "url": "/assets/workbox-window.prod.es5-BBnX5xw4.js",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/MuseumCanvas-YusPzDGF.js",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "js"
+        },
+        {
+          "url": "/assets/manrope-latin-400-normal-PaqtzbVb.woff2",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/cormorant-garamond-latin-400-italic-Dc_OZ8oc.woff2",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/assets/manrope-latin-700-normal-BZp_XxE4.woff2",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        },
+        {
+          "url": "/manifest.webmanifest",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": true,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/icons/icon-192.png",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": true,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "other"
+        },
+        {
+          "url": "/models/architecture/central-hall.glb",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "glb"
+        },
+        {
+          "url": "/models/olive/asset.mjs",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/orientation.mjs",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/loader.mjs",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/models/olive/data.json.gz",
+          "status": 200,
+          "wireBytes": 0,
+          "fromDiskCache": false,
+          "fromServiceWorker": true,
+          "failed": false,
+          "cat": "olive"
+        },
+        {
+          "url": "/assets/manrope-latin-600-normal-4f0koTD-.woff2",
+          "status": 200,
+          "wireBytes": 179,
+          "fromDiskCache": false,
+          "fromServiceWorker": false,
+          "failed": false,
+          "cat": "fonts"
+        }
+      ]
+    }
+  },
+  "performance": {
+    "desktopHallIdle": {
+      "frames": 139,
+      "durationMs": 2511,
+      "avgFps": 55.4,
+      "p95FrameMs": 33.3,
+      "maxFrameMs": 33.4,
+      "memory": {
+        "usedMB": 15.05,
+        "totalMB": 23.01
+      },
+      "museumMetrics": {
+        "drawCalls": 130,
+        "triangles": 39905,
+        "geometries": 101,
+        "textures": 20
+      }
+    },
+    "desktopCollectionActive": {
+      "frames": 131,
+      "durationMs": 2210,
+      "avgFps": 59.3,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 33.4,
+      "memory": {
+        "usedMB": 22.42,
+        "totalMB": 28.6
+      },
+      "museumMetrics": {
+        "drawCalls": 290,
+        "triangles": 71249,
+        "geometries": 204,
+        "textures": 20
+      }
+    },
+    "desktopGallery01": {
+      "frames": 121,
+      "durationMs": 2005,
+      "avgFps": 60.4,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "memory": {
+        "usedMB": 27.97,
+        "totalMB": 38.22
+      },
+      "museumMetrics": {
+        "drawCalls": 135,
+        "triangles": 41401,
+        "geometries": 213,
+        "textures": 20
+      }
+    },
+    "desktopForum": {
+      "frames": 121,
+      "durationMs": 2002,
+      "avgFps": 60.5,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "memory": {
+        "usedMB": 24.64,
+        "totalMB": 38.58
+      },
+      "museumMetrics": {
+        "drawCalls": 154,
+        "triangles": 48613,
+        "geometries": 248,
+        "textures": 20
+      }
+    },
+    "desktopReducedMotionIdle": {
+      "frames": 122,
+      "durationMs": 2013,
+      "avgFps": 60.6,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "memory": {
+        "usedMB": 14.15,
+        "totalMB": 21.01
+      },
+      "museumMetrics": null
+    },
+    "mobileHallIdle": {
+      "frames": 152,
+      "durationMs": 2503,
+      "avgFps": 60.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "memory": {
+        "usedMB": 16.28,
+        "totalMB": 24.88
+      },
+      "museumMetrics": {
+        "drawCalls": 95,
+        "triangles": 29821,
+        "geometries": 68,
+        "textures": 20
+      }
+    }
+  },
+  "accessibility": [
+    {
+      "label": "desktop-2d-hall",
+      "landmarks": {
+        "mainCount": 2,
+        "nestedMain": true
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        },
+        {
+          "tag": "H2",
+          "text": "Your visit"
+        }
+      ],
+      "interactiveCount": 12,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "desktop-3d-welcome",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Discover the past.Remember the future."
+        }
+      ],
+      "interactiveCount": 16,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "desktop-3d-hall",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        }
+      ],
+      "interactiveCount": 15,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "desktop-map-modal",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        },
+        {
+          "tag": "H2",
+          "text": "Museum map"
+        }
+      ],
+      "interactiveCount": 24,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [
+        {
+          "text": "Map",
+          "className": "",
+          "fontSize": 11,
+          "ratio": 3.63,
+          "minRequired": 4.5,
+          "fg": "oklch(0.73 0.075 78)",
+          "bg": "rgb(55,80,69)"
+        }
+      ],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "desktop-timeline-modal",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        },
+        {
+          "tag": "H2",
+          "text": "The living timeline"
+        }
+      ],
+      "interactiveCount": 22,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "desktop-artifact-notice",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "The Personal Interface"
+        },
+        {
+          "tag": "H3",
+          "text": "Why it matters"
+        }
+      ],
+      "interactiveCount": 18,
+      "missingNames": [],
+      "smallTouchTargets": [],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "mobile-3d-welcome",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "Discover the past.Remember the future."
+        }
+      ],
+      "interactiveCount": 13,
+      "missingNames": [],
+      "smallTouchTargets": [
+        {
+          "selector": "destination",
+          "text": "Archive 02Challenge gallery",
+          "width": 104,
+          "height": 38
+        },
+        {
+          "selector": "destination",
+          "text": "Archive 03Challenge gallery",
+          "width": 111,
+          "height": 41
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Map",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Collection",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Visit preferences",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "text-button",
+          "text": "Prefer an accessible 2D visit?",
+          "width": 160,
+          "height": 40
+        }
+      ],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "mobile-map-modal",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        },
+        {
+          "tag": "H2",
+          "text": "Museum map"
+        }
+      ],
+      "interactiveCount": 22,
+      "missingNames": [],
+      "smallTouchTargets": [
+        {
+          "selector": "destination",
+          "text": "Archive 02Challenge gallery",
+          "width": 104,
+          "height": 38
+        },
+        {
+          "selector": "destination",
+          "text": "Archive 03Challenge gallery",
+          "width": 111,
+          "height": 41
+        },
+        {
+          "selector": "is-active",
+          "text": "Map",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Collection",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Visit preferences",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "room-action",
+          "text": "Enter the Collection Walk",
+          "width": 324,
+          "height": 42
+        },
+        {
+          "selector": "floorplan__room is-current",
+          "text": "Central Hall",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Collection Walk, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Archive 01, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Archive 02, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Archive 03, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Archive 04, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "Archive 05, not yet discovered",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "selector": "floorplan__room ",
+          "text": "The Forum, not yet discovered",
+          "width": 36,
+          "height": 36
+        }
+      ],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "mobile-artifact-notice",
+      "landmarks": {
+        "mainCount": 1,
+        "nestedMain": false
+      },
+      "headings": [
+        {
+          "tag": "H2",
+          "text": "The Personal Interface"
+        },
+        {
+          "tag": "H3",
+          "text": "Why it matters"
+        }
+      ],
+      "interactiveCount": 15,
+      "missingNames": [],
+      "smallTouchTargets": [
+        {
+          "selector": "artifact-marker ",
+          "text": "2016The Machine That Learned Go",
+          "width": 141,
+          "height": 34
+        },
+        {
+          "selector": "artifact-marker ",
+          "text": "2022A Golden Eye on Deep Time",
+          "width": 115,
+          "height": 29
+        },
+        {
+          "selector": "artifact-marker ",
+          "text": "2035The Ocean Commons",
+          "width": 74,
+          "height": 24
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Map",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Collection",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "BUTTON",
+          "text": "Visit preferences",
+          "width": 40,
+          "height": 44
+        },
+        {
+          "selector": "button button--ghost",
+          "text": "Previous",
+          "width": 85,
+          "height": 40
+        },
+        {
+          "selector": "button button--ghost",
+          "text": "Next",
+          "width": 66,
+          "height": 40
+        }
+      ],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    },
+    {
+      "label": "mobile-2d-hall",
+      "landmarks": {
+        "mainCount": 2,
+        "nestedMain": true
+      },
+      "headings": [
+        {
+          "tag": "H1",
+          "text": "The Central Hall"
+        },
+        {
+          "tag": "H2",
+          "text": "Your visit"
+        }
+      ],
+      "interactiveCount": 12,
+      "missingNames": [],
+      "smallTouchTargets": [
+        {
+          "selector": "BUTTON",
+          "text": "Reset visit",
+          "width": 73,
+          "height": 40
+        }
+      ],
+      "contrastIssues": [],
+      "horizontalOverflowPx": 0
+    }
+  ],
+  "keyboardAudit": {
+    "firstTabElement": {
+      "tag": "BUTTON",
+      "className": "skip-link",
+      "text": "Switch to accessible 2D museum"
+    },
+    "mapDialogMovesFocusInside": true,
+    "mapDialogRestoresFocusOnEscape": false,
+    "artifactNoticeClosesOnEscapeWhenUnfocused": false
+  },
+  "consoleErrors": {
+    "cold2d": {
+      "consoleErrors": [],
+      "consoleWarnings": [],
+      "pageErrors": []
+    },
+    "desktop3d": {
+      "consoleErrors": [],
+      "consoleWarnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "Vegetation could not be loaded; architectural planters remain. TypeError: Failed to fetch"
+      ],
+      "pageErrors": []
+    },
+    "mobile": {
+      "consoleErrors": [],
+      "pageErrors": [
+        "NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.\n    at gd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:99094)\n    at ct (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:100686)\n    at Sd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:103537)\n    at qd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:118743)\n    at Yd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:118577)\n    at Od (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:113572)\n    at Nd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:113076)\n    at Fd (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:124423)\n    at Ga (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:122971)\n    at Ii (http://127.0.0.1:5176/assets/index-CrS4lwxo.js:8:114257)"
+      ]
+    }
+  },
+  "screenshots": [
+    "10-desktop-2d-mode.png",
+    "01-desktop-welcome.png",
+    "02-desktop-central-hall.png",
+    "08-desktop-map-modal.png",
+    "09-desktop-timeline-modal.png",
+    "03-desktop-collection-walk.png",
+    "04-desktop-artifact-notice.png",
+    "05-desktop-gallery-01.png",
+    "06-desktop-gallery-modal.png",
+    "07-desktop-forum.png",
+    "11-mobile-welcome.png",
+    "12-mobile-guided-overlap.png",
+    "14-mobile-map-modal.png",
+    "13-mobile-artifact-notice.png",
+    "15-mobile-2d-mode.png",
+    "16-desktop-webgl-fallback.png"
+  ]
+}
