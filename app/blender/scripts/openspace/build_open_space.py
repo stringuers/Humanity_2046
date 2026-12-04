@@ -871,7 +871,7 @@ def walkable_rects():
                       p["y0"] - L.WALL_T - L.NICHE_DEPTH - 0.2, p["y1"])
     r["APRON"] = (L.SEG_X0 + m, L.SEG_X1 - m, L.BANDS[-1]["y1"], L.BACK_Y - m)
     D, C, LH = L.DOOR_ANNEX, L.CH1_ANNEX, L.LINK_HALF
-    r["LINK_DOOR"] = (D["x"] - LH + m, D["x"] + LH - m, D["link_y1"] - 0.1, L.FRONT_Y + m + 0.05)
+    r["LINK_DOOR"] = (D["x"] - LH + m, D["x"] + LH - m, D["link_y1"] - m - 0.1, L.FRONT_Y + m + 0.05)
     r["DOOR_ANTE"] = (D["x"] - D["ante_w"] / 2 + m, D["x"] + D["ante_w"] / 2 - m, D["ante_y1"] + m, D["link_y1"] - m)
     r["DOOR_GATE"] = (D["x"] - D["door_half"], D["x"] + D["door_half"], D["ante_y1"] - 0.5, D["ante_y1"] + m + 0.05)
     r["DOOR_BEYOND"] = (D["x"] - D["beyond_w"] / 2 + m, D["x"] + D["beyond_w"] / 2 - m, D["beyond_y1"] + m,

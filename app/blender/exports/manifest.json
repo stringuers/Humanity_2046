@@ -272,7 +272,7 @@
       "file": "public/models/architecture/open-space-segment.collision.glb",
       "version": "1.0.0",
       "bytes": 37828,
-      "sha256": "b684e6ee6c260694369e32acd2fb197580aaf2a381e2da0061d8619627b46b93",
+      "sha256": "41c4fe5d09933c34a713bee1406c9216a83d43cbeb4378ab3443b880c1117365",
       "triangles": 868,
       "nodes": 84,
       "boundsRuntimeYUp": {
