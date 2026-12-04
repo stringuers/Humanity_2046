@@ -1,6 +1,8 @@
 # KIM-001 — Research & Verification Log
 
-**Author: KIMI · 2026-12-03 · Collection: first six exhibits (3 verified history + 3 labelled futures)**
+**Author: KIMI · updated 2026-12-04 · Collection: nine exhibits (5 verified history + 3 labelled futures + 1 plausible return scenario)**
+
+Update 2026-12-04: three exhibits added for Claude's physically built 2022–2030 open-space segment (golden-eye, twice-a-year, boots-back). New sources retrieved and read on **2026-12-04**; all earlier sources were retrieved 2026-12-03.
 
 Every source below was retrieved and read on **2026-12-03** (`accessedAt`). Dates marked `null` in `src/content/exhibits.ts` are genuinely undated on the source page — never invented. Artifact previews for visual inspection live in `./artifact-previews/`.
 
@@ -64,12 +66,41 @@ Scenario contract: labelled SPECULATIVE FUTURE in the exhibit's voice itself; th
 
 ---
 
+## 7. The Golden Eye Opens — 2022 · VERIFIED HISTORY · space (segment bay EXHIBIT_D2_2022)
+
+| Claim in the dossier | Supporting source |
+|---|---|
+| First full-colour images and spectroscopic data released 12 July 2022; deepest infrared view of the universe | NASA FY2022 Agency Financial Report, 2022-11-15 — https://www.nasa.gov/wp-content/uploads/2023/11/fy2022-afr-version5-111522-c.pdf; NASA Science first-images mission page (undated living page, accessed 2026-12-04) — https://science.nasa.gov/mission/webb/webbs-first-images/ |
+| Launch 25 Dec 2021 on Ariane 5 ECA to L2; 6.5 m primary of 18 gold-coated hexagonal segments; ~165 m² five-layer sunshield; NASA+ESA+CSA partnership; ~25-year development | Geithner JWST overview, NASA NTRS, 2022-06-13 — https://ntrs.nasa.gov/api/citations/20220009134/downloads/Geithner-2022-NEPP-ETW-Presentation-13-JUN-MON-1055-Geithner-v3.pdf?attachment=true |
+
+Deep verification: `app/research/golden-eye-research.md` (KI-001). Honest limitations carried into the exhibit: multi-year schedule slips and ~$10B cost (FY2021 Yellow rating); no servicing possible; early-universe results under active scientific debate; the naming controversy is part of the record.
+
+## 8. Twice a Year — 2025 · VERIFIED HISTORY · health (segment bay EXHIBIT_D1_2025)
+
+| Claim in the dossier | Supporting source |
+|---|---|
+| FDA approved lenacapavir (Yeztugo) 18 June 2025 as the first twice-yearly HIV PrEP; Global Fund partnership to supply up to 2 million people at no profit; regulatory filings pending outside the US | Gilead Sciences press release, 2025-06-18 (sponsor, labelled as such) — https://www.gilead.com/news/news-details/2025/yeztugo-lenacapavir-is-now-the-first-and-only-fda-approved-hiv-prevention-option-offering-6-months-of-protection |
+| PURPOSE 1: zero infections among 2,134 women (100% efficacy); PURPOSE 2: 96% efficacy; no significant safety concerns; GRADE-assessed | CDC MMWR 74(35), 2025-09-18 — https://www.cdc.gov/mmwr/volumes/74/wr/mm7435a1.htm |
+
+Honest limitations carried into the exhibit: prevention ≠ cure; six-monthly adherence and HIV testing are required (resistance risk); US list price ~$28,000/year vs generic licensing for lower-income countries is presented as the central ethical tension.
+
+## 9. Boots Back on the Moon — 2028 · PLAUSIBLE SCENARIO · space (segment bay EXHIBIT_D2_2028)
+
+| Claim in the dossier | Supporting source |
+|---|---|
+| Artemis I (2022) uncrewed and Artemis II (April 2026) crewed flybys completed; 2026 restructured plan targets first crewed landing on Artemis IV ~2028, annual missions thereafter | CSIS Aerospace Security Project, "Artemis Rewritten", 2026-04-20 — https://aerospace.csis.org/wp-content/uploads/2026/04/Chandra_Artemis-Rewritten.pdf |
+| Programme goal of sustained presence | NASA Artemis programme page (undated, accessed 2026-12-04) — https://www.nasa.gov/humans-in-space/artemis/ |
+
+Scenario contract: official plan date displayed with its slip history; lander and suits undemonstrated in flight; full assumptions/barriers/risks in `exhibits.ts`. Shares its evidentiary basis with `lunar-doorstep` (2038) but is deliberately distinct: boots-back is the *documented near plan*, lunar-doorstep is the *imagined permanence*.
+
+---
+
 ## Related-exhibit link integrity
 
 `relatedExhibitIds` reference the six pre-existing catalog artifacts (`personal-interface`, `genome-editors`, `pluto-encounter`, `learning-machine`, `golden-eye`, `ocean-commons`) plus new ids from this collection. Checked by `validate-content.ts`.
 
 ## Known limitations of this pack
 
-- CODEX's CX-009 canonical content types (`src/types/content.ts`) have not landed; this pack compiles against `src/content/types-interim.ts`, which mirrors the Contract v4 field contract exactly. Swap is mechanical.
+- ~~CODEX's CX-009 canonical content types~~ **Resolved 2026-12-04**: CX-009 landed (`src/types/content.ts`); `exhibits.ts`/`spatial.ts` now import it directly and the interim mirror was removed.
 - GLBs are reimport- and preview-validated in Blender but **not yet rendered inside the app** — engine integration belongs to CODEX/CLAUDE.
 - Official Nuit de l'Info challenge statements were never supplied; no compliance claims are made.

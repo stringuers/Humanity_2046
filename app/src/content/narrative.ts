@@ -139,6 +139,18 @@ export const zoneTransitions: ZoneTransition[] = [
 
 export const discoveryAcknowledgements: DiscoveryAcknowledgement[] = [
   {
+    exhibitId: 'golden-eye',
+    text: 'Memory restored. Twenty-five years, fourteen countries and one flawless unfolding — the deepest look back in time ever taken was also an act of cooperation.',
+  },
+  {
+    exhibitId: 'twice-a-year',
+    text: 'Memory restored. The breakthrough was not only a molecule but a calendar — twice a year instead of every day. What remains is the fight over who gets to keep that calendar.',
+  },
+  {
+    exhibitId: 'boots-back',
+    text: 'Possible memory examined. The rockets have flown and the plan is official — but this landing lives in the future tense. The museum will move this exhibit if reality demands it.',
+  },
+  {
     exhibitId: 'messenger-cure',
     text: 'Memory restored. The fastest vaccine in history was forty years in the making — a reminder that breakthroughs are usually the visible tip of invisible patience.',
   },
@@ -171,4 +183,68 @@ export const forumClosing: string[] = [
   'The museum’s wager is simple: that seeing the difference between these three — clearly, honestly, without exaggeration in either direction — is itself a kind of progress. History proves what cooperation can do. Research shows what it is doing. The unwritten years ask what it should do next.',
   'You came here losing memories of 2046. You leave carrying something better than memories: the evidence for which futures are worth rebuilding — and the knowledge that the next exhibit in this museum is not ours to design.',
   'It is yours.',
+]
+
+/**
+ * Phase Four — environmental storytelling for the open-space segment.
+ * Movement-linked moments keyed to real anchors in
+ * open-space-segment.nav.json v1.0.0. Short by design: the architecture
+ * does the talking; the words arrive once and step aside.
+ */
+export interface EnvironmentalMoment {
+  id: string
+  /** Anchor or trigger the runtime listens to. */
+  trigger:
+    | { kind: 'anchor'; anchor: string }
+    | { kind: 'crossing-into-future' } // avatar's x crosses 0 (past 2026 line)
+    | { kind: 'passage'; passageId: 'P1' | 'P2' }
+  text: string
+}
+
+export const segmentMoments: EnvironmentalMoment[] = [
+  {
+    id: 'moment-hall-entry',
+    trigger: { kind: 'anchor', anchor: 'NAV_OPEN_SPACE_ENTRY' },
+    text: 'Nine years stand open before you — seven already written, two still being argued. Walk the spine to 2026, or turn into any hall: what we healed, what we built, what we saved.',
+  },
+  {
+    id: 'moment-domain-humanity',
+    trigger: { kind: 'anchor', anchor: 'DOMAIN_D1_PATH' },
+    text: 'HUMANITY — the years measured in bodies healed and minds reached.',
+  },
+  {
+    id: 'moment-domain-technology',
+    trigger: { kind: 'anchor', anchor: 'DOMAIN_D2_PATH' },
+    text: 'TECHNOLOGY — the years measured in new instruments and new reach.',
+  },
+  {
+    id: 'moment-domain-planet',
+    trigger: { kind: 'anchor', anchor: 'DOMAIN_D3_PATH' },
+    text: 'PLANET — the years measured in what the Earth got back.',
+  },
+  {
+    id: 'moment-ring-2026',
+    trigger: { kind: 'anchor', anchor: 'INSTALLATION_2026' },
+    text: 'You are standing inside the present. This bronze ring is 2026 — the year the museum is being built, the hinge of the whole walk. Behind you: what happened. Ahead: what might.',
+  },
+  {
+    id: 'moment-crossing-future',
+    trigger: { kind: 'crossing-into-future' },
+    text: 'From this step on, nothing is a memory. The bays ahead hold scenarios — argued from evidence, labelled with their doubts, and open to being wrong.',
+  },
+  {
+    id: 'moment-passage-p1',
+    trigger: { kind: 'passage', passageId: 'P1' },
+    text: 'A side door in 2023: the year insists that healing and invention are the same story seen from two windows.',
+  },
+  {
+    id: 'moment-passage-p2',
+    trigger: { kind: 'passage', passageId: 'P2' },
+    text: 'A side door in 2029: near the far edge of the knowable, the halls stop pretending to be separate.',
+  },
+  {
+    id: 'moment-challenge-approach',
+    trigger: { kind: 'anchor', anchor: 'CHALLENGE_ENTRANCE_ch2' },
+    text: 'Beyond this veil the museum stops showing and starts asking. Not yet — the questions are still being written.',
+  },
 ]

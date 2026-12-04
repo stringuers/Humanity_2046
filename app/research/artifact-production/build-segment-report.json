@@ -1,0 +1,38 @@
+{
+  "golden-eye": {
+    "file": "glb/golden-eye.glb",
+    "blenderSizeXYZ": [
+      0.68,
+      0.68,
+      0.5581
+    ],
+    "triangles": 726,
+    "meshObjects": 25,
+    "bytes": 50904,
+    "sha256": "691bde632d2877872366c394c5eb702bc23b63012290a8db3fd552fc05294b2c"
+  },
+  "twice-a-year": {
+    "file": "glb/twice-a-year.glb",
+    "blenderSizeXYZ": [
+      0.64,
+      0.64,
+      0.457
+    ],
+    "triangles": 3608,
+    "meshObjects": 61,
+    "bytes": 156324,
+    "sha256": "c968bda2b05ca3fa8566e3649ebebf9de5b5b8247e9631c8754ad536987aa032"
+  },
+  "boots-back": {
+    "file": "glb/boots-back.glb",
+    "blenderSizeXYZ": [
+      0.72,
+      0.72,
+      0.4
+    ],
+    "triangles": 2488,
+    "meshObjects": 15,
+    "bytes": 86896,
+    "sha256": "fb57be7131fc6f0b12d73f3ef43486e9eeece4700fafa0fd6970da6e5d67ce33"
+  }
+}

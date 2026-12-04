@@ -1,4 +1,4 @@
-import type { ExhibitContent } from './types-interim'
+import type { ExhibitContent } from '../types/content'
 
 /**
  * KIM-001 — first curated exhibition collection (six exhibits).
@@ -10,8 +10,14 @@ import type { ExhibitContent } from './types-interim'
  * left empty elsewhere in the 2006–2046 walk remain empty — no padding.
  */
 
-/** The single exhibit CODEX can use to validate the full visitor journey first. */
-export const firstSliceExhibitId = 'messenger-cure'
+/**
+ * The single exhibit ready for immediate journey validation in Claude's
+ * physically built 2022–2030 open-space segment: it has a complete dossier,
+ * a validated GLB, and a real bay — EXHIBIT_D3_2022 (PLANET domain).
+ * ('messenger-cure', 2020, has no bay in the current segment; it returns
+ * when the 2006–2021 segment is built.)
+ */
+export const firstSliceExhibitId = 'fusion-ignition'
 
 const ACCESSED = '2026-12-03'
 
@@ -446,6 +452,223 @@ export const exhibitContent: ExhibitContent[] = [
       ],
       confidenceExplanation:
         'Speculative: every element has engineering precedent but none has been demonstrated together at permanence scale. The setting is chosen to provoke examination of what “staying” requires, not to predict a date.',
+    },
+  },
+  {
+    id: 'golden-eye',
+    title: 'The Golden Eye Opens',
+    subtitle: 'Webb’s first images reach Earth',
+    year: 2022,
+    galleryId: 'space',
+    humanChallenge:
+      'The first galaxies are too far away, and their light too stretched by the expanding universe, for any visible-light telescope to see. Reading the universe’s earliest chapters demanded an infrared eye a million miles from home — one too large for any rocket, that had to fold like origami and unfold flawlessly in the cold, where nothing could repair it.',
+    breakthrough:
+      'On 12 July 2022, after a Christmas 2021 launch and six months of unfolding, aligning and cooling, the James Webb Space Telescope released its first full-colour images and spectra: the deepest infrared view of the universe ever taken, the atmosphere of a gas giant read molecule by molecule, a dying star’s final exhale. A 6.5-metre mirror of eighteen gold-coated hexagons, hidden behind a sunshield the size of a tennis court, had opened its eye.',
+    howItWorks:
+      'Webb is a masterpiece of subtraction: everything hot must go. Its kite-shaped sunshield — five layers, each thinner than a human hair — drops the telescope’s temperature by hundreds of degrees so the faintest infrared whispers can be heard. Eighteen mirror segments, each adjustable to a fraction of a wavelength, act as one perfect surface. From its parking orbit around L2, 1.5 million kilometres sunward of midnight, it sees light that left its source more than 13 billion years ago.',
+    humanImpact:
+      'The first images were watched live around the world and have since rewritten textbooks: galaxies formed earlier and faster than theory allowed, exoplanet atmospheres yield their chemistry, and every image is public the moment it is processed — a gift from three space agencies to anyone who looks up.',
+    contributors: [
+      'NASA, the European Space Agency and the Canadian Space Agency',
+      'Northrop Grumman — prime contractor',
+      'The Space Telescope Science Institute — mission operations',
+      'Thousands of engineers and scientists across fourteen countries, over twenty-five years',
+    ],
+    limitations: [
+      'The mission’s schedule slipped for years and its cost grew to roughly ten billion dollars before launch — the FY2021 agency report carried the programme as a Yellow risk; the exhibit shows the price of ambition alongside its payoff.',
+      'Webb cannot be serviced: when its propellant runs low, the golden eye will close.',
+      'Early “impossible” galaxy claims are still being debated and refined — first answers are not final answers.',
+    ],
+    risksAndEthics: [
+      'Big flagship missions concentrate budgets: the exhibit notes honestly what a single telescope costs against a portfolio of smaller science.',
+      'The telescope’s naming was publicly contested; the exhibit treats the debate over whom we honour as part of the record, not a footnote.',
+    ],
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [
+      {
+        title: 'Webb’s First Images — mission gallery and science release',
+        publisher: 'NASA Science',
+        url: 'https://science.nasa.gov/mission/webb/webbs-first-images/',
+        publishedAt: null,
+        accessedAt: ACCESSED,
+        sourceType: 'primary',
+      },
+      {
+        title:
+          'FY2022 Agency Financial Report — “released its first full-color images and spectroscopic data on July 12, 2022”',
+        publisher: 'NASA',
+        url: 'https://www.nasa.gov/wp-content/uploads/2023/11/fy2022-afr-version5-111522-c.pdf',
+        publishedAt: '2022-11-15',
+        accessedAt: ACCESSED,
+        sourceType: 'primary',
+      },
+      {
+        title:
+          'Geithner (2022), JWST mission overview — launch 25 Dec 2021 Ariane 5 ECA to L2; 6.5 m / 18-segment primary; 165 m² sunshield; ESA & CSA partnership',
+        publisher: 'NASA NTRS (NEPP/ETW presentation)',
+        url: 'https://ntrs.nasa.gov/api/citations/20220009134/downloads/Geithner-2022-NEPP-ETW-Presentation-13-JUN-MON-1055-Geithner-v3.pdf?attachment=true',
+        publishedAt: '2022-06-13',
+        accessedAt: ACCESSED,
+        sourceType: 'institutional',
+      },
+    ],
+    uncertaintyNote:
+      'None for the launch and release dates. Early-universe science results carry active, published scientific debate — presented here as living knowledge, not settled dogma.',
+    relatedExhibitIds: ['black-hole-shadow', 'boots-back', 'lunar-doorstep'],
+    interactionConcept:
+      'Unfold the eye (clip-path reveal): the telescope begins folded inside its rocket fairing; the visitor peels back each layer — fairing, sunshield, mirror wings — until the golden hexagons open, discovering why a telescope that could not fit had to learn to fold.',
+    visualAsset: {
+      url: '/models/exhibits/golden-eye.glb',
+      license: 'Original work created for HUMANITY 2046; no third-party assets',
+      attribution: 'KIMI artifact pipeline (procedural Blender), 2026-12-04',
+      provenance:
+        'app/research/artifact-production/build_segment_artifacts.py — SHA-256 and bounds in public/models/exhibits/metadata.json; visual accuracy rules in app/research/golden-eye-research.md',
+    },
+    scenario: null,
+  },
+  {
+    id: 'twice-a-year',
+    title: 'Twice a Year',
+    subtitle: 'One injection, six months of protection',
+    year: 2025,
+    galleryId: 'health',
+    humanChallenge:
+      'Forty years into the HIV epidemic, prevention existed but life got in the way: a pill every single day, forever, through stigma, travel, poverty and fear. Roughly 1.3 million people a year were still acquiring HIV. The hardest problem was never only the virus — it was the calendar.',
+    breakthrough:
+      'On 18 June 2025, the US FDA approved lenacapavir — Yeztugo — as the first twice-yearly injection that prevents HIV. In the PURPOSE 1 trial, not one of 2,134 young women who received it was infected; in PURPOSE 2, two infections among 2,179 participants. Science had named it the 2024 Breakthrough of the Year. A visit to a clinic twice a year now does what discipline every single day could not.',
+    howItWorks:
+      'HIV copies itself inside a protein shell called a capsid. Lenacapavir is the first drug that attacks that shell — jamming the virus’s machinery at several stages at once. Because it barely dissolves, a single under-the-skin injection releases the medicine slowly for six months: chemistry turned into patience.',
+    humanImpact:
+      'If it reaches the people who need it, this is what the end of a pandemic looks like. The maker has licensed generic versions for over a hundred lower-income countries and partnered with the Global Fund to supply up to two million people at no profit — while the US list price of roughly $28,000 a year marks exactly where the fight for access begins.',
+    contributors: [
+      'Gilead Sciences — lenacapavir discovery and the PURPOSE trial programme',
+      'Trial participants across four continents, including communities usually excluded from research',
+      'Linda-Gail Bekker and the PURPOSE investigators',
+      'WHO and the Global Fund partnership for access',
+    ],
+    limitations: [
+      'Approval demonstrated prevention, not eradication: HIV treatment and a cure remain separate unsolved problems.',
+      'Protection requires returning every six months; missed doses risk drug resistance, which is why every injection is paired with an HIV test.',
+      'As of approval, availability outside the United States depended on pending regulatory filings and the rollout of generic licensing.',
+    ],
+    risksAndEthics: [
+      'A $28,000 annual list price against a $40 generic course is the exhibit’s central ethical tension — a miracle that only the rich can afford is not a public-health victory.',
+      'Twice-yearly clinic visits can quietly protect privacy — or quietly exclude people far from clinics; delivery design decides which.',
+    ],
+    evidenceStatus: 'VERIFIED HISTORY',
+    sources: [
+      {
+        title:
+          'Yeztugo (lenacapavir) is the first FDA-approved HIV prevention option offering 6 months of protection',
+        publisher: 'Gilead Sciences (sponsor announcement)',
+        url: 'https://www.gilead.com/news/news-details/2025/yeztugo-lenacapavir-is-now-the-first-and-only-fda-approved-hiv-prevention-option-offering-6-months-of-protection',
+        publishedAt: '2025-06-18',
+        accessedAt: ACCESSED,
+        sourceType: 'primary',
+      },
+      {
+        title:
+          'Clinical Recommendation for the Use of Injectable Lenacapavir as HIV Preexposure Prophylaxis — United States, 2025 (PURPOSE 1: 100% efficacy; PURPOSE 2: 96%)',
+        publisher: 'CDC — MMWR 74(35)',
+        url: 'https://www.cdc.gov/mmwr/volumes/74/wr/mm7435a1.htm',
+        publishedAt: '2025-09-18',
+        accessedAt: ACCESSED,
+        sourceType: 'institutional',
+      },
+    ],
+    uncertaintyNote:
+      'None for the approval and trial results. Real-world effectiveness, resistance patterns and — above all — access at scale remain open questions the exhibit revisits as evidence arrives.',
+    relatedExhibitIds: ['messenger-cure', 'genome-editors'],
+    interactionConcept:
+      'The year wheel (object click momentum): the visitor spins a bronze ring of 365 daily pills streaming past, then stops it at two gold markers — feeling in their wrist what “twice a year” means against “every single day”.',
+    visualAsset: {
+      url: '/models/exhibits/twice-a-year.glb',
+      license: 'Original work created for HUMANITY 2046; no third-party assets',
+      attribution: 'KIMI artifact pipeline (procedural Blender), 2026-12-04',
+      provenance:
+        'app/research/artifact-production/build_segment_artifacts.py — SHA-256 and bounds in public/models/exhibits/metadata.json',
+    },
+    scenario: null,
+  },
+  {
+    id: 'boots-back',
+    title: 'Boots Back on the Moon',
+    subtitle: 'A plausible return: the first landing since 1972',
+    year: 2028,
+    galleryId: 'space',
+    humanChallenge:
+      'For over half a century, no human has left footprints in lunar dust. Returning is harder than memory suggests: the rockets, landers and suits of Apollo are museum pieces, and every system must be invented again — this time to stay.',
+    breakthrough:
+      'In this scenario, the promise holds: after the uncrewed Artemis I loop of 2022 and the crewed Artemis II flyby of April 2026, a crew descends to the lunar south pole in 2028 under NASA’s restructured plan — the first landing since Apollo 17, opening an era of annual missions.',
+    howItWorks:
+      'The architecture is a relay race: the SLS rocket throws the Orion crew capsule toward the Moon; a commercial lander meets it in lunar orbit and carries two astronauts to the surface; new suits keep them alive through swings from boiling sunlight to the coldest shadows humans have ever worked in. Each piece exists; the choreography has never been performed.',
+    humanImpact:
+      'A successful 2028 landing would break the longest gap in human exploration and test whether a multinational, public-private programme can do sustainably what a superpower race did briefly — with the south pole’s ice waiting as both prize and laboratory.',
+    contributors: [
+      'In this scenario: NASA and its international partners — ESA, JAXA, CSA and others',
+      'Commercial lander and spacesuit teams',
+      'The Artemis II crew, whose 2026 flyby paved the way',
+    ],
+    limitations: [
+      'As of late 2026 the landing is a plan, not an event: Artemis II has flown, but no crewed lander or lunar suit has been demonstrated in flight.',
+      'Every public date in the programme’s history has slipped; 2028 is the official target of a plan that was itself rewritten in 2026.',
+      'The exhibit is a scenario displayed at the 2028 bay — the museum will happily move it if reality demands.',
+    ],
+    risksAndEthics: [
+      'Prestige racing can distort priorities: the exhibit asks what science and settlement the programme buys per dollar, not just who plants a boot first.',
+      'Lunar south pole sites are few and precious; early movers create facts in a territory no one may legally own.',
+    ],
+    evidenceStatus: 'PLAUSIBLE SCENARIO',
+    sources: [
+      {
+        title: 'Artemis program — returning humanity to the Moon and building toward sustained presence',
+        publisher: 'NASA',
+        url: 'https://www.nasa.gov/humans-in-space/artemis/',
+        publishedAt: null,
+        accessedAt: ACCESSED,
+        sourceType: 'institutional',
+      },
+      {
+        title:
+          'Artemis Rewritten: NASA’s New Moon Plan, Its Risks, and Whether the U.S. Can Still Beat China',
+        publisher: 'CSIS Aerospace Security Project',
+        url: 'https://aerospace.csis.org/wp-content/uploads/2026/04/Chandra_Artemis-Rewritten.pdf',
+        publishedAt: '2026-04-20',
+        accessedAt: ACCESSED,
+        sourceType: 'context',
+      },
+    ],
+    uncertaintyNote:
+      'High. The 2028 date is the official target of the 2026 restructured plan, whose own history argues for humility. Treat the date as a corridor marker, not an appointment.',
+    relatedExhibitIds: ['golden-eye', 'lunar-doorstep'],
+    interactionConcept:
+      'Descend by hand (cinematic 3D flythrough): the visitor rides the final kilometres of the descent — crater rims sliding past, dust blooming under the engine — choosing the touchdown moment themselves, and learning why the south pole’s shadows are worth the risk.',
+    visualAsset: {
+      url: '/models/exhibits/boots-back.glb',
+      license: 'Original work created for HUMANITY 2046; no third-party assets',
+      attribution: 'KIMI artifact pipeline (procedural Blender), 2026-12-04',
+      provenance:
+        'app/research/artifact-production/build_segment_artifacts.py — SHA-256 and bounds in public/models/exhibits/metadata.json',
+    },
+    scenario: {
+      currentBasis:
+        'Documented programme trajectory: Artemis I (2022) uncrewed and Artemis II (April 2026) crewed lunar flybys completed; NASA’s 2026 restructured plan targets a first crewed landing on Artemis IV around 2028 and annual missions thereafter.',
+      assumptions: [
+        'A commercial crewed lander is demonstrated and certified in time.',
+        'Next-generation lunar suits complete development without major delay.',
+        'SLS/Orion flight cadence and funding hold across budget cycles.',
+      ],
+      barriers: [
+        'Every previous public date in the programme has slipped.',
+        'Lander and suit systems remain undemonstrated in flight.',
+        'Programme restructuring itself shows political and budgetary fragility.',
+      ],
+      risks: [
+        'A flags-and-footprints landing without follow-through, repeating Apollo’s truncation.',
+        'Schedule pressure compressing safety margins.',
+      ],
+      confidenceExplanation:
+        'Plausible rather than likely: the plan is official and funded, the precursor missions have flown, but two unproven vehicles stand between now and the surface. The date is the programme’s own target, displayed with its history of slipping attached.',
     },
   },
 ]

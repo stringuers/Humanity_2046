@@ -12,7 +12,7 @@ GLB_DIR = os.path.join(HERE, "glb")
 PREVIEW_DIR = os.path.join(HERE, "previews")
 os.makedirs(PREVIEW_DIR, exist_ok=True)
 
-IDS = ["messenger-cure", "black-hole-shadow", "fusion-ignition",
+IDS = ["golden-eye", "twice-a-year", "boots-back", "messenger-cure", "black-hole-shadow", "fusion-ignition",
        "fusion-first-light", "tailored-immunity", "lunar-doorstep"]
 
 def reset():
@@ -42,8 +42,11 @@ def add_preview_rig(size_max):
 
 report = {}
 for aid in IDS:
-    reset()
     path = os.path.join(GLB_DIR, aid + ".glb")
+    if not os.path.exists(path):
+        print("SKIP (no local GLB):", aid)
+        continue
+    reset()
     bpy.ops.import_scene.gltf(filepath=path)
     roots = [o for o in bpy.context.scene.objects if o.parent is None]
     root_names = [o.name for o in roots]

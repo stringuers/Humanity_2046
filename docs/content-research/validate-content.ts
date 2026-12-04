@@ -11,8 +11,30 @@
 declare const process: { exit(code: number): never }
 
 import { exhibitContent, firstSliceExhibitId } from '../../app/src/content/exhibits'
-import { spatialExhibits } from '../../app/src/content/spatial'
-import { discoveryAcknowledgements } from '../../app/src/content/narrative'
+import { spatialExhibits, domainOfHall } from '../../app/src/content/spatial'
+import type { SegmentHall } from '../../app/src/content/spatial'
+import { discoveryAcknowledgements, segmentMoments } from '../../app/src/content/narrative'
+
+// Real anchors from open-space-segment.nav.json v1.0.0 (integration 2f66da2).
+const HALL_Z: Record<SegmentHall, number> = { D1: -12.56, D2: -26.56, D3: -40.56 }
+const HALL_YEARS: Record<SegmentHall, number[]> = {
+  D1: [2022, 2024, 2025, 2027, 2028, 2029, 2030],
+  D2: [2022, 2023, 2024, 2025, 2027, 2028, 2030],
+  D3: [2022, 2023, 2024, 2025, 2027, 2028, 2029, 2030],
+}
+const VALID_ANCHORS = new Set(
+  (Object.keys(HALL_YEARS) as SegmentHall[]).flatMap((h) =>
+    HALL_YEARS[h].map((y) => `EXHIBIT_${h}_${y}`),
+  ),
+)
+const MOMENT_ANCHORS = new Set([
+  'NAV_OPEN_SPACE_ENTRY',
+  'DOMAIN_D1_PATH',
+  'DOMAIN_D2_PATH',
+  'DOMAIN_D3_PATH',
+  'INSTALLATION_2026',
+  'CHALLENGE_ENTRANCE_ch2',
+])
 
 const KNOWN_LEGACY_IDS = new Set([
   'personal-interface',
@@ -25,12 +47,14 @@ const KNOWN_LEGACY_IDS = new Set([
 
 const INTERACTION_VOCABULARY = new Set([
   'liquid-cursor-reveal',
+  'clip-path-reveal',
+  'genie-scroll',
+  'cinematic-3d-flythrough',
+  'object-click-momentum',
   'particle-disintegration',
   '3d-product-flip',
-  'cylinder-carousel',
-  'genie-scroll',
-  'clip-path-reveal',
   'hyperspace-transition',
+  'cylinder-carousel',
 ])
 
 const CURRENT_YEAR = 2026
@@ -111,6 +135,47 @@ for (const s of spatialExhibits) {
   const sentences = s.proximityIntro.split(/(?<=[.!?])\s+/).filter(Boolean).length
   if (sentences < 1 || sentences > 2) fail(`${at} proximityIntro must be 1–2 sentences (found ${sentences})`)
   if (!s.oneSentenceImpact.trim()) fail(`${at} empty oneSentenceImpact`)
+
+  // Segment placement: anchors must be real, year- and domain-consistent.
+  const p = s.placement
+  if (p.placementAnchor !== null) {
+    if (!VALID_ANCHORS.has(p.placementAnchor)) fail(`${at} unknown placementAnchor: ${p.placementAnchor}`)
+    const m = /^EXHIBIT_(D[123])_(\d{4})$/.exec(p.placementAnchor)
+    if (!m) {
+      fail(`${at} placementAnchor malformed: ${p.placementAnchor}`)
+    } else {
+      const hall = m[1] as SegmentHall
+      const anchorYear = Number(m[2])
+      if (anchorYear !== p.year) fail(`${at} anchor year ${anchorYear} != exhibit year ${p.year}`)
+      if (domainOfHall[hall] !== p.domain) fail(`${at} anchor hall ${hall} is ${domainOfHall[hall]}, exhibit says ${p.domain}`)
+      if (!p.worldPosition) {
+        fail(`${at} anchored exhibit missing worldPosition`)
+      } else {
+        const [wx, wy, wz] = p.worldPosition
+        const ex = (anchorYear - 2026) * 3.6
+        if (Math.abs(wx - ex) > 1e-6) fail(`${at} worldPosition x ${wx} != (year-2026)*3.6 = ${ex}`)
+        if (Math.abs(wy - 0.95) > 1e-6) fail(`${at} worldPosition y ${wy} != 0.95 (plinth top)`)
+        if (Math.abs(wz - HALL_Z[hall]) > 1e-6) fail(`${at} worldPosition z ${wz} != ${HALL_Z[hall]} for ${hall}`)
+      }
+    }
+  } else if (p.worldPosition !== null) {
+    fail(`${at} worldPosition set without a placementAnchor`)
+  }
+}
+
+// Anchor uniqueness: two exhibits must not claim the same bay.
+const claimed = new Map<string, string>()
+for (const s of spatialExhibits) {
+  if (!s.placement.placementAnchor) continue
+  const prev = claimed.get(s.placement.placementAnchor)
+  if (prev) fail(`anchor ${s.placement.placementAnchor} claimed by both ${prev} and ${s.exhibitId}`)
+  claimed.set(s.placement.placementAnchor, s.exhibitId)
+}
+
+// Environmental moments must reference real segment anchors.
+for (const m of segmentMoments) {
+  if (m.trigger.kind === 'anchor' && !MOMENT_ANCHORS.has(m.trigger.anchor))
+    fail(`[moment:${m.id}] unknown anchor ${m.trigger.anchor}`)
 }
 
 // Narrative: every exhibit has a first-open acknowledgement.
