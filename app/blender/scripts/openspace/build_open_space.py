@@ -35,7 +35,7 @@ from lib import MeshBuilder, box  # noqa: E402
 APP = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TEX = os.path.join(APP, "blender", "textures")
 ASSET_ID = "open-space-segment"
-VERSION = "1.0.0"
+VERSION = "1.1.0"   # 1.1: nuit baa annexes (door of the past, ch1 chamber, guide spot)
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(ARGS[ARGS.index("--out") + 1]) if "--out" in ARGS else None
@@ -85,6 +85,9 @@ def make_materials():
                        normal_strength=0.9, emission="#F4ECD8", emission_strength=0.35, tile=1.0),
         sky=lib.pbr("M_Skylight_Diffuser", "#F4F6F2", 0.4, emission="#F7F5EC", emission_strength=2.2),
         veil=lib.pbr("M_Challenge_Veil", "#1C2A23", 0.6, emission="#C4A46C", emission_strength=0.18),
+        copper=lib.pbr("M_Challenge_Copper", "#B8743A", 0.34, 1.0),
+        veil_amber=lib.pbr("M_Challenge_Veil_Amber", "#2A1D10", 0.6, emission="#F0A04B", emission_strength=0.22),
+        ink=lib.pbr("M_Door_Ink_Metal", "#1F1F1D", 0.46, 1.0),
     )
 
 
@@ -442,6 +445,40 @@ def build_courts(M, coll, colliders):
 
 # ------------------------------------------------------------------ perimeter, entrance, challenge portal
 
+def open_intervals(x0, x1, gap):
+    """[x0, x1] minus an optional (a, b) gap, as closed intervals."""
+    if not gap:
+        return [(x0, x1)]
+    a, b = gap
+    return [iv for iv in ((x0, a), (b, x1)) if iv[1] - iv[0] > 1e-3]
+
+
+def split_polyline(pts, gap):
+    """Cut a plan polyline where x enters the (a, b) gap; inserts interpolated end points."""
+    if not gap:
+        return [pts]
+    a, b = gap
+    runs, cur = [], []
+    inside = lambda x: a < x < b  # noqa: E731
+    for k, p in enumerate(pts):
+        if k:
+            q = pts[k - 1]
+            for edge in (a, b):
+                if (q[0] - edge) * (p[0] - edge) < 0:
+                    u = (edge - q[0]) / (p[0] - q[0])
+                    e = (edge, q[1] + (p[1] - q[1]) * u)
+                    if cur:
+                        cur.append(e)
+                        runs.append(cur)
+                        cur = []
+                    else:
+                        cur = [e]
+        if not inside(p[0]):
+            cur.append(p)
+    if len(cur) > 1:
+        runs.append(cur)
+    return [r for r in runs if len(r) > 1]
+
 def build_perimeter(M, coll, colliders, seams):
     b = MeshBuilder()
     t = L.WALL_T
@@ -457,12 +494,17 @@ def build_perimeter(M, coll, colliders, seams):
             pts.append((x, y))
         if sgn < 0:
             pts.reverse()
-        sweep_wall(b, pts, TOP_H, t, M["limestone"])
-        colliders.append((f"COLLIDER_FRONT_{'W' if sgn < 0 else 'E'}", (sgn * (ent + abs(xl)) / 2, L.FRONT_Y - 0.3, 2.0),
-                          (abs(xl) - ent, 1.2, 4.0)))
+        gap = (L.DOOR_ANNEX["x"] - L.LINK_HALF, L.DOOR_ANNEX["x"] + L.LINK_HALF) if sgn < 0 else None
+        for run in split_polyline(pts, gap):
+            sweep_wall(b, run, TOP_H, t, M["limestone"], cap_r=0.0 if gap else None)
+        x_lo, x_hi = sorted((sgn * ent, xl if sgn < 0 else xr))
+        for k, (a, c) in enumerate(open_intervals(x_lo, x_hi, gap)):
+            colliders.append((f"COLLIDER_FRONT_{'W' if sgn < 0 else 'E'}{k if gap else ''}", ((a + c) / 2, L.FRONT_Y - 0.3, 2.0),
+                              (c - a, 1.2, 4.0)))
     # back wall with the arched challenge entrance on the spine
     half, spring, rise = 1.75, 3.2, 1.6
-    for x0, x1 in ((xl, -half - 0.0), (half, xr)):
+    ch1_gap = (L.CH1_ANNEX["x"] - L.LINK_HALF, L.CH1_ANNEX["x"] + L.LINK_HALF)
+    for x0, x1 in open_intervals(xl, -half, ch1_gap) + [(half, xr)]:
         pts = [(x0, L.BACK_Y), (x1, L.BACK_Y)]
         sweep_wall(b, pts, TOP_H, t, M["limestone"], cap_r=0.0)
         colliders.append((f"COLLIDER_BACK_{len(colliders)}", ((x0 + x1) / 2, L.BACK_Y, 2.0), (x1 - x0, t + 0.2, 4.0)))
@@ -505,6 +547,126 @@ def build_perimeter(M, coll, colliders, seams):
         seams.append(sb.build(name, coll, smooth_angle=None))
         colliders.append((f"COLLIDER_{name}", (x, (L.FRONT_Y + L.BACK_Y) / 2, 2.0), (t + 0.2, L.BACK_Y - L.FRONT_Y, 4.0)))
     return [perim, veil]
+
+
+# ------------------------------------------------------------------ annexes: door of the past, ch1 chamber, guide
+
+def room_walls(b, x0, x1, y0, y1, h, mat, colliders, name, openings, t=None, skip=()):
+    """Four walls around [x0,x1]x[y0,y1] (inner faces); openings = {side: (a, b, top)} on 'y0'/'y1'/'x0'/'x1'."""
+    t = t or L.WALL_T
+    def run(side, a0, a1, fixed, along_x):
+        if side in skip:
+            return
+        gap = openings.get(side)
+        for p0, p1 in open_intervals(a0, a1, gap[:2] if gap else None):
+            c = ((p0 + p1) / 2, fixed) if along_x else (fixed, (p0 + p1) / 2)
+            size = (p1 - p0, t, h) if along_x else (t, p1 - p0, h)
+            box(b, (c[0], c[1], h / 2), size, mat)
+            colliders.append((f"COLLIDER_{name}_{side}_{len(colliders)}", (c[0], c[1], h / 2), size))
+        if gap and gap[2] < h:                                          # lintel over the opening
+            a, c_, top = gap
+            cc = ((a + c_) / 2, fixed) if along_x else (fixed, (a + c_) / 2)
+            box(b, (cc[0], cc[1], (top + h) / 2), ((c_ - a), t, h - top) if along_x else (t, (c_ - a), h - top), mat)
+    run("y0", x0 - t, x1 + t, y0 - t / 2 if y0 < y1 else y0 + t / 2, True)
+    run("y1", x0 - t, x1 + t, y1 + t / 2 if y1 > y0 else y1 - t / 2, True)
+    lo, hi = sorted((y0, y1))
+    run("x0", lo, hi, x0 - t / 2, False)
+    run("x1", lo, hi, x1 + t / 2, False)
+
+
+def slab(b, x0, x1, y0, y1, z, thick, mat):
+    lo, hi = sorted((y0, y1))
+    box(b, ((x0 + x1) / 2, (lo + hi) / 2, z), (x1 - x0, hi - lo, thick), mat)
+
+
+def roof_oculus(b, x0, x1, y0, y1, z, thick, mat, sky, ow, od):
+    """Roof slab with a central rectangular oculus (natural light, matching the membrane apertures)."""
+    lo, hi = sorted((y0, y1))
+    cx, cy = (x0 + x1) / 2, (lo + hi) / 2
+    ox0, ox1, oy0, oy1 = cx - ow / 2, cx + ow / 2, cy - od / 2, cy + od / 2
+    for a, c_, d, e in ((x0, x1, lo, oy0), (x0, x1, oy1, hi), (x0, ox0, oy0, oy1), (ox1, x1, oy0, oy1)):
+        slab(b, a, c_, d, e, z, thick, mat)
+    top = z + thick / 2 + 0.25
+    ids = [b.v((ox0, oy0, top)), b.v((ox0, oy1, top)), b.v((ox1, oy1, top)), b.v((ox1, oy0, top))]
+    b.planar_face(ids, sky, "z")                                         # diffuser faces down
+
+
+def dashed(b, x, y0, y1, mat, dash=0.45, gap=0.3, w=0.07):
+    lo, hi = sorted((y0, y1))
+    y = lo + 0.15
+    while y < hi - 0.15:
+        strip(b, x, y, x, min(y + dash, hi - 0.15), w, mat, z=0.012)
+        y += dash + gap
+
+
+def build_annexes(M, coll, colliders):
+    """Door of the past (below D1) and Museum breach chamber (above D3): physically separate from every layer."""
+    b = MeshBuilder()
+    D, C, t, LH = L.DOOR_ANNEX, L.CH1_ANNEX, L.WALL_T, L.LINK_HALF
+    dx = D["x"]
+    # --- door link (ink dashed) and pavilion
+    slab(b, dx - LH - t, dx + LH + t, D["link_y0"] + 0.25, D["link_y1"], -0.03, 0.06, M["travertine"])
+    for sx in (-1, 1):
+        x = dx + sx * (LH + t / 2)
+        c_, sz = (x, (D["link_y0"] + D["link_y1"]) / 2, 1.7), (t, D["link_y0"] - D["link_y1"] + 0.2, 3.4)
+        box(b, c_, sz, M["limestone"])
+        colliders.append((f"COLLIDER_LINK_DOOR_{'W' if sx < 0 else 'E'}", c_, sz))
+    roof_oculus(b, dx - LH - t, dx + LH + t, D["link_y0"] + 0.2, D["link_y1"], 3.4 + 0.12, 0.24, M["limestone"], M["sky"], 0.7, 1.8)
+    dashed(b, dx, D["link_y0"] + 0.3, D["link_y1"], M["ink"])
+    aw = D["ante_w"] / 2
+    slab(b, dx - aw - t, dx + aw + t, D["link_y1"], D["ante_y1"] - t, -0.03, 0.06, M["travertine"])
+    room_walls(b, dx - aw, dx + aw, D["link_y1"], D["ante_y1"], D["h"], M["limestone"], colliders, "DOOR_ANTE",
+               {"y0": (dx - LH, dx + LH, 3.4), "y1": (dx - D["door_half"], dx + D["door_half"], D["door_h"])})
+    roof_oculus(b, dx - aw - t, dx + aw + t, D["link_y1"] + t, D["ante_y1"] - t, D["h"] + 0.12, 0.24, M["limestone"], M["sky"], 1.8, 1.3)
+    dashed(b, dx, D["link_y1"], D["ante_y1"] + 0.6, M["ink"])
+    bw = D["beyond_w"] / 2
+    slab(b, dx - bw - t, dx + bw + t, D["ante_y1"], D["beyond_y1"] - t, -0.03, 0.06, M["dark"])
+    room_walls(b, dx - bw, dx + bw, D["ante_y1"] - t, D["beyond_y1"], D["h"] - 0.6, M["limestone"], colliders, "DOOR_BEYOND",
+               {}, skip=("y0",))
+    roof_oculus(b, dx - bw - t, dx + bw + t, D["ante_y1"], D["beyond_y1"] - t, D["h"] - 0.6 + 0.12, 0.24, M["limestone"], M["sky"], 1.0, 0.7)
+    for sx in (-1, 1):                                                   # bronze door frame
+        box(b, (dx + sx * (D["door_half"] + 0.05), D["ante_y1"] + t / 2 + 0.02, D["door_h"] / 2), (0.1, 0.06, D["door_h"]), M["bronze"])
+    box(b, (dx, D["ante_y1"] + t / 2 + 0.02, D["door_h"] + 0.05), (2 * D["door_half"] + 0.2, 0.06, 0.1), M["bronze"])
+    # --- ch1 link (amber dashed) and portal chamber
+    cx = C["x"]
+    slab(b, cx - LH - t, cx + LH + t, C["link_y0"] - 0.2, C["link_y1"], -0.03, 0.06, M["travertine"])
+    for sx in (-1, 1):
+        c_, sz = (cx + sx * (LH + t / 2), (C["link_y0"] + C["link_y1"]) / 2, 1.8), (t, C["link"] + 0.2, 3.6)
+        box(b, c_, sz, M["limestone"])
+        colliders.append((f"COLLIDER_LINK_CH1_{'W' if sx < 0 else 'E'}", c_, sz))
+    roof_oculus(b, cx - LH - t, cx + LH + t, C["link_y0"] - 0.2, C["link_y1"], 3.6 + 0.12, 0.24, M["limestone"], M["sky"], 0.7, 1.8)
+    dashed(b, cx, C["link_y0"] - 0.3, C["link_y1"], M["copper"])
+    rw = C["room_w"] / 2
+    slab(b, cx - rw - t, cx + rw + t, C["link_y1"], C["room_y1"] + t, -0.03, 0.06, M["travertine"])
+    room_walls(b, cx - rw, cx + rw, C["link_y1"], C["room_y1"], C["h"], M["limestone"], colliders, "CH1_ROOM",
+               {"y0": (cx - LH, cx + LH, 3.6)})
+    roof_oculus(b, cx - rw - t, cx + rw + t, C["link_y1"] - t, C["room_y1"] + t, C["h"] + 0.12, 0.24, M["limestone"], M["sky"], 2.2, 1.6)
+    dashed(b, cx, C["link_y1"], C["room_y1"] - 1.2, M["copper"])
+    ph, py = C["portal_half"], C["room_y1"] - 0.08
+    for sx in (-1, 1):                                                   # copper portal frame on the far wall
+        box(b, (cx + sx * (ph + 0.09), py, C["portal_h"] / 2), (0.18, 0.16, C["portal_h"]), M["copper"])
+    box(b, (cx, py, C["portal_h"] + 0.09), (2 * ph + 0.36, 0.16, 0.18), M["copper"])
+    annex = b.build("OS_Annexes", coll, smooth_angle=None)
+
+    vb = MeshBuilder()
+    ids = [vb.v((cx + ph, py - 0.02, 0.0)), vb.v((cx - ph, py - 0.02, 0.0)), vb.v((cx - ph, py - 0.02, C["portal_h"])),
+           vb.v((cx + ph, py - 0.02, C["portal_h"]))]
+    vb.planar_face(ids, M["veil_amber"], "y")
+    veil1 = vb.build("CHALLENGE_VEIL_ch1", coll, smooth_angle=None)
+
+    leaves = []                                                          # hinged leaves: origin at the hinge
+    for name, sx in (("DOOR_PAST_LEAF_L", -1), ("DOOR_PAST_LEAF_R", 1)):
+        lb = MeshBuilder()
+        w = D["door_half"] - 0.02
+        box(lb, (-sx * w / 2, 0.0, D["door_h"] / 2 - 0.01), (w, 0.08, D["door_h"] - 0.04), M["ink"])
+        box(lb, (-sx * (w - 0.12), -0.06, 1.15), (0.05, 0.05, 0.5), M["bronze"])      # pull
+        o = lb.build(name, coll, smooth_angle=None)
+        o.location = (dx + sx * D["door_half"], D["ante_y1"] + t / 2 - 0.1, 0.0)
+        leaves.append(o)
+    colliders.append(("COLLIDER_DOOR_PAST", (dx, D["ante_y1"], D["door_h"] / 2), (2 * D["door_half"], 0.5, D["door_h"])))
+    gx, gy = L.GUIDE_SPOT
+    colliders.append(("COLLIDER_GUIDE", (gx, gy, 0.9), (0.7, 0.7, 1.8)))
+    return [annex], veil1, leaves
 
 
 # ------------------------------------------------------------------ 2026 installation, inlays, skylights
@@ -708,6 +870,14 @@ def walkable_rects():
         r[p["id"]] = (p["x"] - L.PASSAGE_HALF + 0.1, p["x"] + L.PASSAGE_HALF - 0.1,
                       p["y0"] - L.WALL_T - L.NICHE_DEPTH - 0.2, p["y1"])
     r["APRON"] = (L.SEG_X0 + m, L.SEG_X1 - m, L.BANDS[-1]["y1"], L.BACK_Y - m)
+    D, C, LH = L.DOOR_ANNEX, L.CH1_ANNEX, L.LINK_HALF
+    r["LINK_DOOR"] = (D["x"] - LH + m, D["x"] + LH - m, D["link_y1"] - 0.1, L.FRONT_Y + m + 0.05)
+    r["DOOR_ANTE"] = (D["x"] - D["ante_w"] / 2 + m, D["x"] + D["ante_w"] / 2 - m, D["ante_y1"] + m, D["link_y1"] - m)
+    r["DOOR_GATE"] = (D["x"] - D["door_half"], D["x"] + D["door_half"], D["ante_y1"] - 0.5, D["ante_y1"] + m + 0.05)
+    r["DOOR_BEYOND"] = (D["x"] - D["beyond_w"] / 2 + m, D["x"] + D["beyond_w"] / 2 - m, D["beyond_y1"] + m,
+                        D["ante_y1"] - 0.4)
+    r["LINK_CH1"] = (C["x"] - LH + m, C["x"] + LH - m, L.BACK_Y - m - 0.05, C["link_y1"] + m)
+    r["CH1_ROOM"] = (C["x"] - C["room_w"] / 2 + m, C["x"] + C["room_w"] / 2 - m, C["link_y1"] + 0.1, C["room_y1"] - m)
     return r
 
 
@@ -725,6 +895,8 @@ def main():
              build_plinths(M, root, exhibit_anchors, colliders)]
     parts += build_courts(M, root, colliders)
     parts += build_perimeter(M, root, colliders, seams)
+    annex_parts, veil1, leaves = build_annexes(M, root, colliders)
+    parts += annex_parts
     parts += [build_installation(M, root, colliders), build_inlays(M, root, nav_points),
               build_skylights(M, root), build_column_collars(M, root, colliders)]
     floor = parts[1]
@@ -740,7 +912,7 @@ def main():
         wire_occlusion(floor, img)
         bpy.data.images.remove(ao)
 
-    tri = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts + seams}
+    tri = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in parts + seams + [veil1] + leaves}
     print("TRI_BUDGET", json.dumps(tri), "total", sum(tri.values()))
 
     static = [o for o in parts if o not in (veil, install, struct_obj, floor, skylights)]
@@ -757,6 +929,13 @@ def main():
     A.append(("CAM_OS_THIRD", (0.0, L.FRONT_Y - 1.2, 2.5), None))
     A.append(("CAM_OS_THIRD_TARGET", (0.0, L.FRONT_Y + 6.0, 1.3), None))
     A.append(("CHALLENGE_ENTRANCE_ch2", (0.0, L.BACK_Y - 1.0, 0.0), math.pi / 2))
+    D, C = L.DOOR_ANNEX, L.CH1_ANNEX
+    A.append(("CHALLENGE_ENTRANCE_ch1", (C["x"], C["room_y1"] - 1.3, 0.0), math.pi / 2))
+    A.append(("CHALLENGE_LINK_ch1", (C["x"], (C["link_y0"] + C["link_y1"]) / 2, 0.0), math.pi / 2))
+    A.append(("DOOR_PAST", (D["x"], D["ante_y1"] + 0.95, 0.0), -math.pi / 2))
+    A.append(("DOOR_PAST_LINK", (D["x"], (D["link_y0"] + D["link_y1"]) / 2, 0.0), -math.pi / 2))
+    A.append(("DOOR_PAST_BEYOND", (D["x"], (D["ante_y1"] + D["beyond_y1"]) / 2 - 0.1, 0.0), -math.pi / 2))
+    A.append(("GUIDE_SPOT", (L.GUIDE_SPOT[0], L.GUIDE_SPOT[1], 0.0), math.pi))
     for p in L.PASSAGES:
         A.append((f"PASSAGE_{p['id']}_A", (p["x"], p["y0"] - 0.8, 0.0), math.pi / 2))
         A.append((f"PASSAGE_{p['id']}_B", (p["x"], p["y1"] + 0.8, 0.0), math.pi / 2))
@@ -793,10 +972,15 @@ def main():
                   for p in L.PASSAGES],
         anchors={n: runtime(p) for n, p, _ in A},
         addressableNodes=dict(CHALLENGE_VEIL_ch2="Hide when the chapter module is available.",
+                              CHALLENGE_VEIL_ch1="Museum breach portal veil; hide/animate when its experience is mounted.",
+                              DOOR_PAST_LEAF_L="Door of the past, left leaf; origin = hinge; rotate about +Y to open.",
+                              DOOR_PAST_LEAF_R="Door of the past, right leaf; origin = hinge; rotate about -Y to open.",
                               SEAM_WEST="Hide when the adjacent western segment is loaded.",
                               SEAM_EAST="Hide when the adjacent eastern segment is loaded.",
                               OS_Installation_2026="2026 transition ring (bronze); may be animated/lit at runtime.",
                               OS_Structure="Membrane + branching columns + apertures (single implicit surface)."),
+        gates=dict(COLLIDER_DOOR_PAST="Present while the door of the past is locked; remove when the Museum breach "
+                                         "completion is verified."),
         proposedWorldPlacement=dict(position=[0.0, 0.0, -17.0], rotationY=0.0,
                                     note="PROPOSAL ONLY. Entrance meets the Hall's collection portal (PORTAL_collection_OUTER "
                                          "runtime z=-16.4). Overlaps the radial gallery-02/03 footprints; acceptable only "
@@ -810,7 +994,7 @@ def main():
     bpy.ops.file.make_paths_relative()
     bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True)
 
-    visual = [arch, floor, struct_obj, skylights, install, veil] + seams + anchor_objs
+    visual = [arch, floor, struct_obj, skylights, install, veil, veil1] + leaves + seams + anchor_objs
     size = lib.export_glb(visual, os.path.join(MODEL_DIR, f"{ASSET_ID}.glb"))
     print("EXPORT", ASSET_ID, size)
     # collision proxies: geometry only

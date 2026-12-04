@@ -39,8 +39,9 @@ DOMAINS = [
 ]
 # Passages: year (bay centre) and the index of the court they cross (0 = D1|D2, 1 = D2|D3).
 PASSAGES = [dict(id="P1", year=2023, court=0), dict(id="P2", year=2029, court=1)]
-# Challenge chapters from the HTML; only the one on the spine falls inside this segment.
-CHAPTERS = [dict(id="ch2", on_path=True)]
+# Challenge chapters (nuit baa "Open Space.html" CONFIG, 2026-12-04): ch1 Museum breach above D3 on the
+# past side, reached by its own link; ch2 Doc Agent at the top of the spine. Euro Tunnel is NOT a gallery.
+CHAPTERS = [dict(id="ch1", name="Museum breach", on_path=False), dict(id="ch2", name="Doc Agent", on_path=True)]
 
 # ---------------------------------------------------------------- derived
 
@@ -107,6 +108,19 @@ def open_runs(x0, x1, gaps):
     return runs
 
 
+# ---- Annexes from the nuit baa reference (outside the domain streets, never inside a layer) ----
+# The prototype places ch1 at 2015-2022 and the door of the past at 2009-2014. Those years are not built yet,
+# so this segment puts both at its own past edge (the 2022|2023 bay boundary) and keeps the topology:
+#   ch1 : beyond the challenge apron (= above D3), own amber link, isolated portal chamber
+#   door: beyond the entrance facade (= below D1), own ink link, isolated pavilion; locked until ch1 completes
+LINK_HALF = 1.3
+ANNEX_X = x_of(2022.5)
+CH1_ANNEX = dict(x=ANNEX_X, link=3.0, room_w=5.6, room_d=4.0, h=4.6, portal_half=1.15, portal_h=3.0)
+DOOR_ANNEX = dict(x=ANNEX_X, wall_y=-0.7, link=3.0, ante_w=4.8, ante_d=3.4, beyond_w=3.2, beyond_d=1.8,
+                  h=4.0, door_half=0.8, door_h=2.8)
+# The guide stands in D2 on the future side, on the timeline line (prototype: D2, ~2044). Interim: 2030 bay.
+GUIDE_YEAR = 2030
+
 # Branching columns: (x, y, branch count, spread radius, yaw offset in degrees).
 # Placed in courts, foyer and apron so they never obstruct a gallery street or the spine.
 COLUMNS = [
@@ -148,5 +162,14 @@ def ceiling_height(x, y, np=None):
         h = h - 1.25 * exp(-((x - cx) ** 2 + (y - cy) ** 2) / (2 * 2.3 ** 2))
     return h
 
+
+GUIDE_SPOT = (x_of(GUIDE_YEAR) - 0.6, BANDS[1]["y0"] + 3.0)
+
+# Annex derived coordinates (Blender XY): y grows deeper into the museum.
+DOOR_ANNEX.update(link_y0=DOOR_ANNEX["wall_y"], link_y1=DOOR_ANNEX["wall_y"] - DOOR_ANNEX["link"])
+DOOR_ANNEX.update(ante_y1=DOOR_ANNEX["link_y1"] - DOOR_ANNEX["ante_d"])      # door plane
+DOOR_ANNEX.update(beyond_y1=DOOR_ANNEX["ante_y1"] - DOOR_ANNEX["beyond_d"])
+CH1_ANNEX.update(link_y0=BACK_Y, link_y1=BACK_Y + CH1_ANNEX["link"])
+CH1_ANNEX.update(room_y1=CH1_ANNEX["link_y1"] + CH1_ANNEX["room_d"])
 
 SEG_BOUNDS = dict(x0=SEG_X0, x1=SEG_X1, y0=FRONT_Y, y1=BACK_Y)
