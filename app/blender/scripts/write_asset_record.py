@@ -63,6 +63,66 @@ RECORDS = {
             "Blender inspection renders use Cycles with stand-in lights; they are not proof of browser output.",
         ],
     ),
+    "open-space-segment": dict(
+        file="public/models/architecture/open-space-segment.glb",
+        version="1.0.0",
+        source=["blender/scripts/openspace/build_open_space.py", "blender/scripts/openspace/layout.py",
+                "blender/scripts/openspace/structure.py", "blender/scripts/openspace/sdf.py",
+                "blender/scripts/openspace/textures_os.py", "blender/scripts/hall/lib.py"],
+        blend="blender/scenes/open-space-segment.blend",
+        licence=ORIGINAL_LICENCE,
+        layout_source="~/Downloads/Open-Space-walkable-layout.html (director-supplied); CONFIG translated in layout.py",
+        runtime_placement="NOT INTEGRATED. Module-local frame; proposed world position [0, 0, -17] (see nav.json "
+                          "proposedWorldPlacement). CODEX decides placement and room/registry wiring.",
+        collision="public/models/architecture/open-space-segment.collision.glb (COLLIDER_* boxes, WALKABLE_* quads)",
+        navigation="public/models/architecture/open-space-segment.nav.json (walkable rects, colliders, passages, anchors)",
+        segment="Years 2022-2030 (3.6 m bays) x three domains D1/D2/D3, 2026 spine, passages P1 (2023, D1|D2) and "
+                "P2 (2029, D2|D3), 2026 transition ring, challenge entrance ch2 at the end of the spine.",
+        addressable_nodes={
+            "OS_Structure": "Membrane + skylight apertures + branching columns: one implicit surface (SDF, Surface Nets).",
+            "OS_Floor": "Dark polished stone / travertine floor; glTF occlusionTexture (baked AO) on TEXCOORD_1.",
+            "OS_Skylight_Diffusers": "Emissive diffusers closing the apertures from above.",
+            "OS_Installation_2026": "Bronze transition ring over the spine at D2.",
+            "CHALLENGE_VEIL_ch2": "Hide when the chapter module is available.",
+            "SEAM_WEST / SEAM_EAST": "Temporary closures; hide when the adjacent chronological segment is loaded.",
+        },
+        anchor_groups={
+            "SPAWN_AVATAR, NAV_OPEN_SPACE_ENTRY": "Entrance on the spine.",
+            "CAM_OS_EYE(+_TARGET), CAM_OS_THIRD(+_TARGET)": "Eye-level (1.65 m) and third-person reference cameras.",
+            "EXHIBIT_<D>_<year>": "Plinth tops (0.95 m) in each year alcove; absent where a wall opens (spine/passage).",
+            "NAV_<D>_<year>": "Walk points beside each year marker inlay.",
+            "PASSAGE_<id>_A/_B, DOMAIN_<D>_PATH, INSTALLATION_2026, CHALLENGE_ENTRANCE_ch2": "Navigation references.",
+            "SEGMENT_SEAM_WEST/EAST, COLUMN_01..08": "Placement references.",
+        },
+        limitations=[
+            "Not wired into the runtime: MuseumScene/rooms are CODEX-owned. Validated only in a scratch three.js page.",
+            "Covers 9 of 41 years; neighbouring segments attach at the seams (layout.py SEGMENT_YEARS).",
+            "Proposed placement overlaps the radial gallery-02/03 footprints; acceptable only while one destination "
+            "loads at a time.",
+            "Only the floor carries baked AO; walls/membrane rely on runtime lighting. Blender area/sun lights do not "
+            "export; skylights are emissive diffusers.",
+            "No mesh compression (same pending decision as REQUEST-CL-CX-003).",
+            "Domain names/theme grouping in nav.json are PROPOSALS, not data.",
+        ],
+    ),
+    "visitor-avatar": dict(
+        file="public/models/avatar/visitor-avatar.glb",
+        version="1.0.0",
+        source=["blender/scripts/avatar/build_avatar.py"],
+        blend="blender/scenes/visitor-avatar.blend",
+        licence="CC0 inputs: MakeHuman base mesh/macro targets/game-engine weights (data files from the MPFB 2.0.18 "
+                "package; base.obj header 'explicitly released as CC0 in september 2020', weights JSON 'license: CC0') "
+                "and makehuman_system_assets_cc0.zip (manifest: all 94 assets CC0; .mhclo/.mhmat headers repeat it). "
+                "MPFB's GPL code and rig files were NOT used. Skeleton, fitting, weights transfer and animation are "
+                "original HUMANITY 2046 work.",
+        details="See public/models/avatar/visitor-avatar.meta.json (skeleton bones, clips, locomotion, recipe).",
+        limitations=[
+            "Clips: Idle (4 s) and Walk (1 s, in place). Optional Turn/Run clips not produced.",
+            "Procedural keyframe animation (no motion capture); foot planting is approximate.",
+            "Face is not rigged (no expressions); fingers have a fixed relaxed curl.",
+            "Not wired into the runtime; movement speed and state machine need CODEX.",
+        ],
+    ),
 }
 
 LEGACY = {
@@ -97,6 +157,12 @@ def main():
                                                   "drawPrimitives", "imageBytes", "boundsRuntimeYUp", "licence")}
         assets[asset_id]["metadata"] = f"blender/exports/{asset_id}.meta.json"
         print(f"{asset_id}: {rep['bytes']} B, {rep['triangles']} tris, {rep['drawPrimitives']} prims -> {path}")
+    col = "public/models/architecture/open-space-segment.collision.glb"
+    rep = inspect(os.path.join(APP, col))
+    assets["open-space-segment-collision"] = dict(
+        file=col, version="1.0.0", bytes=rep["bytes"], sha256=rep["sha256"], triangles=rep["triangles"],
+        nodes=len(rep["nodes"]), boundsRuntimeYUp=rep["boundsRuntimeYUp"], licence=ORIGINAL_LICENCE,
+        purpose="Simplified collision proxies (COLLIDER_* boxes) and walkable quads (WALKABLE_*); never rendered.")
     for asset_id, file in LEGACY.items():
         rep = inspect(os.path.join(APP, file))
         assets[asset_id] = dict(file=file, version="1.0.0-legacy", bytes=rep["bytes"], sha256=rep["sha256"],

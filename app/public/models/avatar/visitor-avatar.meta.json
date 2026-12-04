@@ -1,0 +1,125 @@
+{
+ "id": "visitor-avatar",
+ "version": "1.0.0",
+ "file": "public/models/avatar/visitor-avatar.glb",
+ "units": "meters",
+ "heightMeters": 1.746,
+ "origin": "between the feet on the floor (y=0)",
+ "forward": "+Z (glTF/runtime)",
+ "trianglesAuthored": 28260,
+ "skeleton": {
+  "style": "Unreal/game-engine naming",
+  "root": "Root",
+  "bones": [
+   "Root",
+   "pelvis",
+   "spine_01",
+   "spine_02",
+   "spine_03",
+   "neck_01",
+   "head",
+   "clavicle_l",
+   "upperarm_l",
+   "lowerarm_l",
+   "hand_l",
+   "thumb_01_l",
+   "thumb_02_l",
+   "thumb_03_l",
+   "index_01_l",
+   "index_02_l",
+   "index_03_l",
+   "middle_01_l",
+   "middle_02_l",
+   "middle_03_l",
+   "ring_01_l",
+   "ring_02_l",
+   "ring_03_l",
+   "pinky_01_l",
+   "pinky_02_l",
+   "pinky_03_l",
+   "thigh_l",
+   "calf_l",
+   "foot_l",
+   "ball_l",
+   "clavicle_r",
+   "upperarm_r",
+   "lowerarm_r",
+   "hand_r",
+   "thumb_01_r",
+   "thumb_02_r",
+   "thumb_03_r",
+   "index_01_r",
+   "index_02_r",
+   "index_03_r",
+   "middle_01_r",
+   "middle_02_r",
+   "middle_03_r",
+   "ring_01_r",
+   "ring_02_r",
+   "ring_03_r",
+   "pinky_01_r",
+   "pinky_02_r",
+   "pinky_03_r",
+   "thigh_r",
+   "calf_r",
+   "foot_r",
+   "ball_r"
+  ]
+ },
+ "clips": {
+  "Idle": {
+   "frames": 120,
+   "fps": 30,
+   "seconds": 4.0,
+   "loop": true,
+   "inPlace": true
+  },
+  "Walk": {
+   "frames": 30,
+   "fps": 30,
+   "seconds": 1.0,
+   "loop": true,
+   "inPlace": true
+  }
+ },
+ "locomotion": {
+  "walk": {
+   "cycleSeconds": 1.0,
+   "strideMeters": 1.4,
+   "speedMetersPerSecond": 1.4,
+   "note": "Two steps per cycle. Scale playback rate by actualSpeed/1.4."
+  }
+ },
+ "recipe": {
+  "macro": {
+   "universal-male-young-averagemuscle-averageweight": 1.0,
+   "african-male-young": 0.3333333333333333,
+   "asian-male-young": 0.3333333333333333,
+   "caucasian-male-young": 0.3333333333333333
+  },
+  "skin": "skins/young_african_male/young_african_male.mhmat",
+  "proxies": [
+   [
+    "clothes/male_casualsuit05/male_casualsuit05.mhclo",
+    "clothes"
+   ],
+   [
+    "clothes/shoes02/shoes02.mhclo",
+    "shoes"
+   ],
+   [
+    "hair/short02/short02.mhclo",
+    "hair"
+   ],
+   [
+    "eyebrows/eyebrow001/eyebrow001.mhclo",
+    "eyebrows"
+   ],
+   [
+    "eyes/low-poly/low-poly.mhclo",
+    "eyes"
+   ]
+  ]
+ },
+ "licence": "CC0 sources (MakeHuman base mesh/targets/weights; MakeHuman system assets). Generated skeleton and animation are original HUMANITY 2046 work."
+}

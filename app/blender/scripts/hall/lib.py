@@ -75,7 +75,17 @@ def pbr(name, color, roughness=0.5, metallic=0.0, tex_color=None, tex_normal=Non
         t = nodes.new("ShaderNodeTexImage")
         t.image = _image(tex_color, False)
         t.location = (-500, 250)
-        links.new(t.outputs["Color"], p.inputs["Base Color"])
+        if color.upper() != "#FFFFFF":
+            # texture x colour factor; the glTF exporter writes this as baseColorFactor
+            mix = nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            mix.inputs["Factor"].default_value = 1.0
+            mix.inputs[7].default_value = rgba(color)
+            links.new(t.outputs["Color"], mix.inputs[6])
+            links.new(mix.outputs[2], p.inputs["Base Color"])
+        else:
+            links.new(t.outputs["Color"], p.inputs["Base Color"])
     if tex_normal:
         t = nodes.new("ShaderNodeTexImage")
         t.image = _image(tex_normal, True)
