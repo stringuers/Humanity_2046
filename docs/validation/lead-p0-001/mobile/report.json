@@ -1,0 +1,330 @@
+{
+ "viewport": "390x844",
+ "steps": [
+  {
+   "name": "welcome",
+   "ms": 290
+  },
+  {
+   "name": "world-ready",
+   "ms": 2426,
+   "loading": "ready",
+   "error": null,
+   "position": {
+    "x": 0,
+    "y": 0,
+    "z": -36.1
+   },
+   "year": 2026,
+   "domain": "humanity"
+  },
+  {
+   "name": "spawn",
+   "snapshot": {
+    "position": {
+     "x": 0,
+     "y": 0,
+     "z": -36.1
+    },
+    "year": 2026,
+    "domain": "humanity",
+    "nearbyId": null,
+    "loading": "ready",
+    "error": null,
+    "grounded": true,
+    "speed": 0,
+    "locomotion": "idle",
+    "paused": false,
+    "facingYaw": 3.141592653589793,
+    "cameraYaw": 0,
+    "cameraMode": "follow",
+    "routeActive": false
+   },
+   "metrics": {
+    "fps": 60,
+    "drawCalls": 97,
+    "triangles": 309766,
+    "textures": 58,
+    "geometries": 95
+   },
+   "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)"
+  },
+  {
+   "name": "tap-to-walk-open-floor",
+   "from": {
+    "x": 0,
+    "y": 0,
+    "z": -36.1
+   },
+   "routeActiveAfterTap": true,
+   "locomotionDuring": "walk",
+   "to": {
+    "x": -0.21906821632718065,
+    "y": 0,
+    "z": -37.458222941228534
+   },
+   "travelled": "1.38"
+  },
+  {
+   "name": "walk-forward",
+   "start": {
+    "x": 0,
+    "y": 0,
+    "z": -36.1
+   },
+   "end": {
+    "x": -1.0669483989637427,
+    "y": 0,
+    "z": -44.58693511354254
+   },
+   "speeds": [
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4,
+    1.4
+   ],
+   "locomotion": [
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk",
+    "walk"
+   ],
+   "year": 2026,
+   "domain": "humanity",
+   "stoppedLocomotion": "idle"
+  },
+  {
+   "name": "brisk-east-collision",
+   "start": {
+    "x": -1.0669483989637427,
+    "y": 0,
+    "z": -44.58693511354254
+   },
+   "end": {
+    "x": 2.4999999839266196,
+    "y": 0,
+    "z": -46.686162174588695
+   },
+   "trace": [
+    [
+     -0.41,
+     2026,
+     2.6
+    ],
+    [
+     0.97,
+     2026,
+     2.6
+    ],
+    [
+     2.04,
+     2027,
+     2.6
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ],
+    [
+     2.5,
+     2027,
+     0.31
+    ]
+   ],
+   "standable": true
+  },
+  {
+   "name": "wall-block",
+   "position": {
+    "x": 1.883646986392876,
+    "y": 0,
+    "z": -52.197426958980444
+   },
+   "standable": true,
+   "domain": "technology"
+  },
+  {
+   "name": "route-through-passage-P1",
+   "requested": true,
+   "end": {
+    "x": -10.457143553129498,
+    "y": 0,
+    "z": -53.635152420512064
+   },
+   "domain": "technology",
+   "year": 2023,
+   "trace": [
+    [
+     1.5,
+     -52.3,
+     "technology"
+    ],
+    [
+     -0.8,
+     -52.6,
+     "technology"
+    ],
+    [
+     -2.8,
+     -52.9,
+     "technology"
+    ],
+    [
+     -4.9,
+     -53.2,
+     "technology"
+    ],
+    [
+     -6.9,
+     -53.4,
+     "technology"
+    ],
+    [
+     -9,
+     -53.5,
+     "technology"
+    ],
+    [
+     -10.5,
+     -53.6,
+     "technology"
+    ]
+   ]
+  },
+  {
+   "name": "exhibit-proximity",
+   "requested": true,
+   "position": {
+    "x": -14.087932748221212,
+    "y": 0,
+    "z": -69.94889340108635
+   },
+   "nearbyId": "fusion-ignition",
+   "domain": "planet",
+   "year": 2022
+  },
+  {
+   "name": "inspection",
+   "cameraMode": "inspect",
+   "paused": true,
+   "inspecting": "fusion-ignition",
+   "discovered": [
+    "fusion-ignition"
+   ],
+   "card": "Starfire, Contained"
+  },
+  {
+   "name": "inspection-closed",
+   "inspecting": null,
+   "cameraMode": "follow"
+  },
+  {
+   "name": "legacy-exhibit",
+   "nearbyId": "golden-eye",
+   "notice": true,
+   "title": "A Golden Eye on Deep Time"
+  },
+  {
+   "name": "tap-to-walk",
+   "from": {
+    "x": -14.055369889221273,
+    "y": 0,
+    "z": -56.060145056199104
+   },
+   "routeActiveAfterTap": false,
+   "to": {
+    "x": -14.055369889221273,
+    "y": 0,
+    "z": -56.060145056199104
+   }
+  },
+  {
+   "name": "performance",
+   "rafPerSecond": 60,
+   "metrics": {
+    "fps": 60,
+    "drawCalls": 93,
+    "triangles": 303875,
+    "textures": 58,
+    "geometries": 101
+   },
+   "network": {
+    "bytes": 7227081,
+    "requests": 57,
+    "byType": {
+     "other": 32,
+     "css": 1,
+     "webmanifest": 1,
+     "js": 3,
+     "woff2": 7,
+     "png": 2,
+     "glb": 5,
+     "mjs": 3,
+     "gz": 2,
+     "json": 1
+    }
+   }
+  }
+ ],
+ "console": [
+  "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+ ]
+}

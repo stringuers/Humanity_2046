@@ -1,0 +1,65 @@
+{
+  "golden-eye": {
+    "importOK": true,
+    "rootNames": [
+      "golden-eye"
+    ],
+    "rootMatchesId": true,
+    "meshObjects": 25,
+    "trianglesReimported": 726,
+    "boundsMinXYZ": [
+      -0.34,
+      -0.34,
+      0.0
+    ],
+    "boundsMaxXYZ": [
+      0.34,
+      0.34,
+      0.5581
+    ],
+    "groundedAtZero": true,
+    "preview": "previews/golden-eye.png"
+  },
+  "twice-a-year": {
+    "importOK": true,
+    "rootNames": [
+      "twice-a-year"
+    ],
+    "rootMatchesId": true,
+    "meshObjects": 61,
+    "trianglesReimported": 3608,
+    "boundsMinXYZ": [
+      -0.32,
+      -0.32,
+      0.0
+    ],
+    "boundsMaxXYZ": [
+      0.32,
+      0.32,
+      0.457
+    ],
+    "groundedAtZero": true,
+    "preview": "previews/twice-a-year.png"
+  },
+  "boots-back": {
+    "importOK": true,
+    "rootNames": [
+      "boots-back"
+    ],
+    "rootMatchesId": true,
+    "meshObjects": 15,
+    "trianglesReimported": 2488,
+    "boundsMinXYZ": [
+      -0.36,
+      -0.36,
+      0.0
+    ],
+    "boundsMaxXYZ": [
+      0.36,
+      0.36,
+      0.4
+    ],
+    "groundedAtZero": true,
+    "preview": "previews/boots-back.png"
+  }
+}

@@ -1,0 +1,96 @@
+/* Integration HUD for the walkable world (WORLD CONTRACT reference UI; Antigravity may restyle). */
+.world-hud { position: absolute; inset: 0; z-index: 17; pointer-events: none; font-family: 'Manrope', sans-serif; }
+.world-hud > * { pointer-events: auto; }
+.world-hud kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-right: 3px;
+  border: 1px solid rgba(235, 214, 167, 0.55); border-radius: 3px; font: 600 10px/1 'Manrope', sans-serif;
+  color: var(--gold-bright); background: rgba(16, 40, 31, 0.55);
+}
+
+.world-chrono {
+  position: absolute; left: 26px; bottom: 26px; display: grid; gap: 4px; min-width: 188px;
+  padding: 14px 18px 14px; color: #F4EFE4;
+  background: linear-gradient(160deg, rgba(16, 40, 31, 0.86), rgba(16, 40, 31, 0.7));
+  border: 1px solid var(--hairline-brass); border-radius: 2px; backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.world-chrono__era { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-bright); }
+.world-chrono__year { font: 500 56px/0.9 'Cormorant Garamond', serif; letter-spacing: 0.01em; font-variant-numeric: lining-nums; }
+.world-chrono--speculative .world-chrono__year { font-style: italic; }
+.world-chrono__domain { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.world-chrono__domain i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+.world-chrono__progress { font-size: 11px; color: rgba(244, 239, 228, 0.66); }
+
+.world-map {
+  position: absolute; right: 26px; top: 84px; width: min(232px, 34vw); margin: 0; padding: 10px 10px 8px;
+  background: rgba(16, 40, 31, 0.78); border: 1px solid var(--hairline-brass); border-radius: 2px; backdrop-filter: blur(6px);
+}
+.world-map svg { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+.world-map figcaption { margin-top: 6px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(244, 239, 228, 0.7); }
+.world-map__floor { fill: rgba(244, 239, 228, 0.16); }
+.world-map__wall { fill: rgba(235, 214, 167, 0.55); }
+.world-map__tick { stroke: rgba(235, 214, 167, 0.8); stroke-width: 0.18; }
+.world-map__year { fill: rgba(244, 239, 228, 0.75); font-size: 1.35px; text-anchor: middle; dominant-baseline: hanging; font-weight: 600; }
+.world-map__label { fill: rgba(244, 239, 228, 0.78); font-size: 1.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; dominant-baseline: middle; }
+.world-map__ring { fill: none; stroke: #D4AF6A; stroke-width: 0.35; }
+.world-map__poi { cursor: pointer; outline: none; }
+.world-map__poi circle { fill: rgba(244, 239, 228, 0.25); stroke: #EBD6A7; stroke-width: 0.3; }
+.world-map__poi circle.is-found { fill: #D4AF6A; }
+.world-map__poi:focus-visible circle, .world-map__poi:focus-visible rect { stroke: #fff; stroke-width: 0.55; }
+.world-map__challenge { fill: rgba(196, 164, 108, 0.25); stroke: #EBD6A7; stroke-width: 0.25; stroke-dasharray: 0.5 0.35; }
+.world-map__me circle { fill: rgba(255, 255, 255, 0.22); }
+.world-map__me path { fill: #FFFFFF; }
+
+.world-prompt { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); animation: world-rise 180ms ease-out both; }
+.world-prompt button, .world-prompt p {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 11px 18px; color: #F4EFE4; font: 500 13px/1.2 'Manrope', sans-serif;
+  background: rgba(16, 40, 31, 0.9); border: 1px solid rgba(235, 214, 167, 0.6); border-radius: 2px; cursor: pointer;
+}
+.world-prompt p { cursor: default; max-width: 60vw; }
+.world-prompt strong { color: var(--gold-bright); font-weight: 600; }
+.world-prompt button:hover, .world-prompt button:focus-visible { background: var(--forest-700); outline: none; border-color: var(--gold-bright); }
+
+.world-hint {
+  position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px;
+  margin: 0; padding: 9px 16px; max-width: min(640px, 70vw); color: rgba(244, 239, 228, 0.9); font-size: 11.5px;
+  background: rgba(16, 40, 31, 0.62); border-radius: 2px; pointer-events: none; animation: world-rise 260ms ease-out both;
+}
+
+.world-stick {
+  position: absolute; left: 34px; bottom: 170px; width: 112px; height: 112px; border-radius: 50%; touch-action: none;
+  background: radial-gradient(circle, rgba(16, 40, 31, 0.35), rgba(16, 40, 31, 0.6)); border: 1px solid rgba(235, 214, 167, 0.5);
+}
+.world-stick span {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: rgba(235, 214, 167, 0.85); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.world-card {
+  position: absolute; right: 26px; top: 84px; bottom: 26px; width: min(420px, calc(100% - 52px)); display: flex; flex-direction: column;
+  color: var(--charcoal-900); background: var(--ivory-surface); border: 1px solid rgba(196, 164, 108, 0.72); border-radius: 2px;
+  box-shadow: 0 18px 48px rgba(16, 36, 28, 0.2); animation: world-rise 220ms ease-out both; z-index: 2;
+}
+.world-card header { position: relative; padding: 22px 52px 14px 24px; border-bottom: 1px solid var(--hairline-stone); }
+.world-card__kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bronze-ink); }
+.world-card h2 { margin: 6px 0 8px; font: 600 30px/1.02 'Cormorant Garamond', serif; }
+.world-card__lede { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--ink-muted); }
+.world-card__close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 1px solid var(--hairline-brass); background: transparent; font-size: 20px; cursor: pointer; border-radius: 2px; }
+.world-card__body { overflow: auto; padding: 6px 24px 22px; font-size: 13px; line-height: 1.62; }
+.world-card__body h3 { margin: 16px 0 4px; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bronze-ink); }
+.world-card__body p, .world-card__body ul { margin: 0; }
+.world-card__body ul { padding-left: 18px; }
+.world-card__note { margin-top: 12px !important; padding: 10px 12px; background: rgba(196, 164, 108, 0.12); border-left: 2px solid var(--gold-500); font-size: 12px; }
+.world-card__sources li span { color: var(--ink-muted); font-size: 11.5px; }
+.world-card a { color: var(--forest-700); }
+
+@keyframes world-rise { from { opacity: 0; transform: translate(var(--tx, 0), 8px); } to { opacity: 1; transform: translate(var(--tx, 0), 0); } }
+.world-prompt, .world-hint { --tx: -50%; }
+@media (prefers-reduced-motion: reduce) { .world-prompt, .world-hint, .world-card { animation: none; } }
+@media (max-width: 720px) {
+  .world-chrono { left: 14px; bottom: 14px; min-width: 0; padding: 10px 12px; }
+  .world-chrono__year { font-size: 40px; }
+  .world-map { right: 12px; top: 70px; width: 40vw; }
+  .world-card { left: 12px; right: 12px; top: 70px; bottom: 12px; width: auto; }
+  .world-hint { display: none; }
+  .world-stick { left: auto; right: 28px; bottom: 28px; }
+}

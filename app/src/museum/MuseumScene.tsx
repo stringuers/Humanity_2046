@@ -11,9 +11,13 @@ import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
 import { useMuseumStore } from '@/store/museumStore'
 import { GalleryArchive, PossibilityTree, TimelineSculpture } from './KineticSculptures'
 import { OliveTrees } from './OliveTrees'
+import { OpenSpaceWorld } from '@/world/OpenSpaceWorld'
 import type { Room } from '@/types/museum'
 
 const architecturePath = `${import.meta.env.BASE_URL}models/architecture/`
+/** The legacy camera-only Collection Walk stays reachable for regression comparison: ?walk=legacy */
+const legacyWalk = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('walk') === 'legacy'
+const isWalkingRoom = (room: string) => room === 'collection' && !legacyWalk
 const artifactYears: Record<string, string> = {
   '2007': 'personal-interface',
   '2012': 'genome-editors',
@@ -94,10 +98,12 @@ function CameraDirector() {
 function RoomHotspots() {
   const currentRoom = useMuseumStore((state) => state.room)
   const travel = useMuseumStore((state) => state.travel)
-  if (currentRoom !== 'hall') return null
+  // Kept mounted and hidden outside the Hall: drei <Html> roots unmounting during a room
+  // change race React 19's commit ("synchronously unmount a root" + removeChild errors).
+  const inHall = currentRoom === 'hall'
 
   return (
-    <group name="Museum_Destinations">
+    <group name="Museum_Destinations" visible={inHall}>
       {rooms
         .filter((room) => room.id !== 'hall')
         .map((room) => {
@@ -105,8 +111,9 @@ function RoomHotspots() {
           const radius = 12.6
           const position: [number, number, number] = [radius * Math.cos(angle), 2.25, -radius * Math.sin(angle)]
           return (
-            <Html key={room.id} position={position} center distanceFactor={22} zIndexRange={[14, 0]}>
-              <button className="destination" onClick={() => travel(room.id)}>
+            <Html key={room.id} position={position} center distanceFactor={22} zIndexRange={[14, 0]}
+              style={{ display: inHall ? undefined : 'none' }}>
+              <button className="destination" onClick={() => travel(room.id)} tabIndex={inHall ? 0 : -1} aria-hidden={!inHall}>
                 <span className="destination__marker" style={{ backgroundColor: room.accent }} />
                 <span>{room.shortTitle}</span>
                 <small>{room.id.startsWith('gallery') ? 'Challenge gallery' : room.id === 'forum' ? 'Shared finale' : 'Main collection'}</small>
@@ -238,7 +245,9 @@ function ArchitectureModel({ file, room }: { file: string; room?: Room }) {
 }
 
 function Destination({ room }: { room: Room }) {
-  if (room.id === 'collection') return <><ArchitectureModel file="collection-walk.glb" /><ArtifactCollection /></>
+  if (room.id === 'collection') return legacyWalk
+    ? <><ArchitectureModel file="collection-walk.glb" /><ArtifactCollection /></>
+    : <OpenSpaceWorld />
   if (room.id === 'forum') return <><ArchitectureModel file="forum.glb" /><PossibilityTree /></>
   if (room.id.startsWith('gallery-')) return (
     <>
@@ -249,32 +258,42 @@ function Destination({ room }: { room: Room }) {
   return null
 }
 
+function HallLighting() {
+  return (
+    <>
+        <hemisphereLight args={['#F8F1DE', '#294238', 1.15]} />
+        <ambientLight intensity={0.22} />
+        <directionalLight
+          position={[-12, 24, 8]}
+          intensity={2.15}
+          color="#FFF1D5"
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-camera-left={-32}
+          shadow-camera-right={32}
+          shadow-camera-top={32}
+          shadow-camera-bottom={-32}
+          shadow-camera-far={85}
+          shadow-bias={-0.00025}
+        />
+        <pointLight position={[0, 7, 0]} intensity={24} distance={28} color="#FFE2A6" />
+        <pointLight position={[0, 6, -30]} intensity={34} distance={32} color="#FFF0D0" />
+        <pointLight position={[0, 6, 28]} intensity={28} distance={26} color="#F2CF84" />
+    </>
+  )
+}
+
 export function MuseumScene() {
   const roomId = useMuseumStore((state) => state.room)
   const room = roomById(roomId)
+  // In the open space the avatar rig owns the camera and the segment brings its own sun.
+  const walking = isWalkingRoom(roomId)
 
   return (
     <>
       <color attach="background" args={['#DCE3DA']} />
       <fog attach="fog" args={['#DCE3DA', 52, 125]} />
-      <hemisphereLight args={['#F8F1DE', '#294238', 1.15]} />
-      <ambientLight intensity={0.22} />
-      <directionalLight
-        position={[-12, 24, 8]}
-        intensity={2.15}
-        color="#FFF1D5"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-32}
-        shadow-camera-right={32}
-        shadow-camera-top={32}
-        shadow-camera-bottom={-32}
-        shadow-camera-far={85}
-        shadow-bias={-0.00025}
-      />
-      <pointLight position={[0, 7, 0]} intensity={24} distance={28} color="#FFE2A6" />
-      <pointLight position={[0, 6, -30]} intensity={34} distance={32} color="#FFF0D0" />
-      <pointLight position={[0, 6, 28]} intensity={28} distance={26} color="#F2CF84" />
+      {!walking && <HallLighting />}
 
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.63, 0]} receiveShadow>
         <circleGeometry args={[180, 64]} />
@@ -289,9 +308,9 @@ export function MuseumScene() {
         <Destination room={room} />
         <SceneReadiness />
       </Suspense>
-      <OliveTrees />
+      <OliveTrees openSpace={walking} />
       <RoomHotspots />
-      <CameraDirector />
+      {!walking && <CameraDirector />}
       <EffectComposer multisampling={0}>
         <Bloom mipmapBlur intensity={0.38} luminanceThreshold={1.05} luminanceSmoothing={0.35} />
         <Vignette eskil={false} offset={0.18} darkness={0.24} />

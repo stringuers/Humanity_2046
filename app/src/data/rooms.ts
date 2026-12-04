@@ -45,9 +45,9 @@ export const rooms: Room[] = [
   },
   {
     id: 'collection',
-    title: 'The Collection Walk',
-    shortTitle: 'Collection Walk',
-    description: 'Six objects hold stories of invention, discovery, and human courage. The final object belongs to a possible future—not the historical record.',
+    title: 'The Open Space',
+    shortTitle: 'Open Space',
+    description: 'Walk the chronology itself: three parallel domains — Humanity, Technology and Planet — run side by side from 2006 to 2046, and passages let you cross between them without leaving your year.',
     camera: [0, 3.1, -16.5],
     target: [0, 2.2, -33],
     map: [50, 15],
