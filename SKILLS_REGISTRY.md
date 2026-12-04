@@ -45,3 +45,12 @@ Only eight selected instruction skills were installed. No unknown upstream scrip
 - Architectural reference photograph: not yet located; filename/path requested. Do not claim a photograph was reviewed.
 - Official Subject 2 PDF now exists at `~/Downloads/La-Nuit-de-lInfo-2026-Sujet-2.pdf`; exact challenge compliance remains unverified until its text and selected challenge statements are reviewed.
 - Exclusive integration ownership: requested from the previously paused CODEX coordinator; shared engine edits wait for resolution. A pure simulation draft is being developed in `/private/tmp/humanity-walk-engine` without editing integration.
+
+
+## Current reference-extension evidence — 2026-12-04
+
+This section supersedes earlier pending-ownership/startup notes. The director assigned this task sole integration responsibility; Contract v5 records it. Claude Code was updated through its existing Homebrew installation to 2.1.332; its existing session successfully resumed and acknowledged REF-CLAUDE-001. No model was substituted. Its later print-mode implementation request met file/command approval restrictions; original in-flight asset work remains preserved. Do not launch a second asset editor.
+
+Antigravity IDE acknowledged REF-ANTIGRAVITY-001 and explicitly read its scoped reference files/skills. UI commits f3798d1 and b5989b0 were reviewed and integrated; duplicate skill commit 5d3fb6b was excluded. Antigravity CLI acknowledged REF-ANTIGRAVITY_CLI-001 in existing session output; skills activation and independent full runtime proof remain pending. A scoped correction request was sent to that same conversation. Kimi CLI has no configured model and desktop delivery stalled; REF-KIMI-001 is unacknowledged. No photograph is available.
+
+Current local checks: 32 walking/content tests pass; TypeScript, full app ESLint and production build pass. Largest emitted JS chunk is 1,173.58 kB (328.38 kB gzip); warning remains visible and threshold unchanged. Local reflections and measured-frame adaptive DPR use existing Three/R3F only. No runtime package was added. None of these checks proves an animated playable avatar or actual browser acceptance. CUA browser access host is currently unavailable.
