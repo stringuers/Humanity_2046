@@ -158,6 +158,7 @@ function Welcome({
 }) {
   const entered = useMuseumStore((state) => state.entered)
   const openPanel = useMuseumStore((state) => state.openPanel)
+  const travel = useMuseumStore((state) => state.travel)
   const setMode2d = useMuseumStore((state) => state.setMode2d)
   const reducedMotion = useMuseumStore((state) => state.reducedMotion)
   const toggleReducedMotion = useMuseumStore((state) => state.toggleReducedMotion)
@@ -208,7 +209,7 @@ function Welcome({
           <button
             type="button"
             className="button button--gold"
-            onClick={() => onBeginFlythrough()}
+            onClick={() => onBeginFlythrough(() => travel('collection'))}
           >
             Enter the museum <ArrowRight size={17} />
           </button>
@@ -361,6 +362,8 @@ function FlythroughOverlay({
   )
 }
 
+const walkLegacy = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('walk') === 'legacy'
+
 function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: () => void }) {
   const entered = useMuseumStore((state) => state.entered)
   const roomId = useMuseumStore((state) => state.room)
@@ -375,6 +378,8 @@ function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: ()
   const room = roomById(roomId)
   const isGallery = room.id.startsWith('gallery')
   const showAnnualSelection = selectedYear !== null && room.id === 'collection'
+  // In the walkable open space the world HUD carries location; only the annual archive card remains.
+  if (room.id === 'collection' && !showAnnualSelection && !walkLegacy) return null
 
   return (
     <section
@@ -423,7 +428,7 @@ function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: ()
         {room.id === 'hall' && (
           <>
             <button type="button" className="button button--gold room-cta" onClick={() => travel('collection')}>
-              Enter the Collection Walk <ArrowRight size={16} />
+              Enter the Open Space <ArrowRight size={16} />
             </button>
             <button type="button" className="button button--outline-light" onClick={() => openPanel('timeline')}>
               41-Year Ring <ArrowRight size={15} />

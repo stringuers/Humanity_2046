@@ -24,18 +24,19 @@ const planter = (angleDeg: number, scale: number, yaw: number) => {
   }
 }
 
-const placements: Array<{ position: [number, number, number]; scale: number; yaw: number; pot: boolean }> = [
+const placements: Array<{ position: [number, number, number]; scale: number; yaw: number; pot: boolean; legacyWalk?: boolean }> = [
   planter(27.5, 0.82, 0.2),
   planter(117.5, 0.78, 1.5),
   planter(237.5, 0.74, 2.4),
   planter(297.5, 0.8, 3.1),
-  { position: [-7.1, 0.45, -41], scale: 0.62, yaw: 0.9, pot: true },
-  { position: [7.1, 0.45, -18], scale: 0.66, yaw: 2.8, pot: true },
+  // Legacy Collection Walk pots: they stand inside the open-space footprint, so they are hidden there.
+  { position: [-7.1, 0.45, -41], scale: 0.62, yaw: 0.9, pot: true, legacyWalk: true },
+  { position: [7.1, 0.45, -18], scale: 0.66, yaw: 2.8, pot: true, legacyWalk: true },
   { position: [-8.2, 0.5, 30], scale: 0.72, yaw: 1.9, pot: true },
   { position: [8.2, 0.5, 30], scale: 0.68, yaw: 0.4, pot: true },
 ]
 
-export function OliveTrees() {
+export function OliveTrees({ openSpace = false }: { openSpace?: boolean }) {
   const [asset, setAsset] = useState<OliveRoot | null>(null)
   const reducedMotion = useEffectiveReducedMotion()
 
@@ -76,6 +77,7 @@ export function OliveTrees() {
           position={placement.position}
           rotation={[0, placement.yaw + (reducedMotion ? 0 : 0.03), 0]}
           scale={placement.scale}
+          visible={!(openSpace && placement.legacyWalk)}
         >
           {placement.pot && (
             <>
