@@ -22,6 +22,16 @@ python3 app/blender/scripts/write_asset_record.py
 # Inspection renders (Cycles; NOT proof of browser output)
 $B -b --factory-startup --python app/blender/scripts/hall/render_central_hall.py -- --samples 32 --scale 70
 
+# Open-space museum, first playable segment (+ collision GLB + nav JSON; bakes floor AO with Cycles, ~2 min)
+$B -b --factory-startup --python app/blender/scripts/openspace/build_open_space.py      # [-- --out DIR --no-bake]
+$B -b --factory-startup --python app/blender/scripts/openspace/render_open_space.py -- \
+   --samples 40 --scale 75 --avatar app/public/models/avatar/visitor-avatar.glb
+
+# Visitor avatar (CC0 MakeHuman data, see "Avatar sources" below)
+$B -b --factory-startup --python app/blender/scripts/avatar/build_avatar.py -- --mh-data $MH_DATA --mh-assets $MH_ASSETS
+$B -b --factory-startup --python app/blender/scripts/avatar/render_avatar.py -- \
+   app/public/models/avatar/visitor-avatar.glb app/blender/inspection/visitor-avatar
+
 # Legacy modules (walk, gallery module, forum, artifacts). Writes into the repo unless --out is given.
 $B -b --factory-startup --python app/blender/scripts/build_museum.py -- --out /tmp/legacy-dry-run
 ```
@@ -34,6 +44,13 @@ $B -b --factory-startup --python app/blender/scripts/build_museum.py -- --out /t
 | `scripts/hall/textures.py` | Seeded, FFT-periodic tileable textures (travertine, limestone, verde marble, oak, moss, reeded glass) |
 | `scripts/hall/render_central_hall.py` | Inspection views incl. the exact runtime hall camera |
 | `scripts/validate_glb.py` | GLB facts read from the file: bytes, sha256, tris, materials, images, anchors, errors |
+| `scripts/openspace/layout.py` | Open-space layout CONFIG (years, bay pitch, domains, passages, columns, skylights) translated from Open-Space-walkable-layout.html |
+| `scripts/openspace/sdf.py` | Implicit-surface kernel: smooth union, tapered capsules, Surface Nets polygoniser (numpy) |
+| `scripts/openspace/structure.py` | Membrane + irregular skylight apertures + branching columns as one implicit solid |
+| `scripts/openspace/build_open_space.py` | Segment geometry, materials, floor AO bake, anchors, collision proxies, nav JSON, export |
+| `scripts/openspace/render_open_space.py` | Eye-level / third-person / route / passage / plan inspection renders (sky + sun only) |
+| `scripts/avatar/build_avatar.py` | Visitor avatar: parses CC0 MakeHuman data, fits clothes, builds skeleton, Idle/Walk clips, GLB |
+| `scripts/avatar/render_avatar.py` | Re-imports the exported avatar GLB and renders idle + walk phases |
 | `scripts/write_asset_record.py` | Writes `exports/<id>.meta.json` and merges `exports/manifest.json` → `assets` |
 | `scripts/build_museum.py` | Legacy builder (portable; no longer overwrites the hall) |
 | `scenes/central-hall.blend` | Editable source scene for the hall |
@@ -49,3 +66,20 @@ $B -b --factory-startup --python app/blender/scripts/build_museum.py -- --out /t
 - No text is baked into textures. Signage is rendered at runtime at `SIGN_<destination>` anchors.
 - Timeline helix constants exist twice and must stay identical:
   `HELIX` in `build_central_hall.py` and `HELIX` in `src/museum/KineticSculptures.tsx`.
+
+## Avatar sources (download once, outside the repository; CC0 data only)
+| Input | URL | SHA-256 |
+|---|---|---|
+| MPFB 2.0.18 package (only its `data/` files are read: `3dobjs/base.obj`, `targets/macrodetails/*`, `rigs/standard/weights.game_engine.json`) | https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad/add-on-mpfb-v2.0.18.zip | c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad |
+| MakeHuman system assets (clothes, hair, eyes, eyebrows, skins) | http://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip | b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107 |
+
+Unzip the MPFB package's `data/` folder into `$MH_DATA/data` and the asset pack into `$MH_ASSETS`.
+No add-on is installed or executed: `build_avatar.py` reads OBJ/target/mhclo/mhmat/weights files directly,
+derives the skeleton from the base mesh's CC0 joint helper groups and authors the animation itself.
+
+## Open-space conventions
+- Chronology runs along Blender +X (runtime +X): `x = (year - 2026) * 3.6`. Depth into the museum is Blender +Y
+  (runtime -Z). The segment is module-local; its world placement is a CODEX decision (proposal in the nav JSON).
+- Walkable test used by the scratch browser check: a 0.3 m disc must fit inside the union of `walkable` rects and
+  touch no `colliders` box (`open-space-segment.nav.json`, runtime coordinates).
+- The visual mesh is never the collider: use `open-space-segment.collision.glb` / the nav JSON.
