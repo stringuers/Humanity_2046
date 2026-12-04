@@ -65,13 +65,15 @@ RECORDS = {
     ),
     "open-space-segment": dict(
         file="public/models/architecture/open-space-segment.glb",
-        version="1.0.0",
+        version="1.1.0",
         source=["blender/scripts/openspace/build_open_space.py", "blender/scripts/openspace/layout.py",
                 "blender/scripts/openspace/structure.py", "blender/scripts/openspace/sdf.py",
                 "blender/scripts/openspace/textures_os.py", "blender/scripts/hall/lib.py"],
         blend="blender/scenes/open-space-segment.blend",
         licence=ORIGINAL_LICENCE,
-        layout_source="~/Downloads/Open-Space-walkable-layout.html (director-supplied); CONFIG translated in layout.py",
+        layout_source="~/Downloads/Open-Space-walkable-layout.html (director-supplied); CONFIG translated in layout.py. "
+                      "1.1.0 adds the nuit baa 'Open Space.html' annexes: door of the past (below D1, past side, "
+                      "gated collider), Museum breach ch1 chamber (above D3, past side), guide spot (D2, future side).",
         runtime_placement="NOT INTEGRATED. Module-local frame; proposed world position [0, 0, -17] (see nav.json "
                           "proposedWorldPlacement). CODEX decides placement and room/registry wiring.",
         collision="public/models/architecture/open-space-segment.collision.glb (COLLIDER_* boxes, WALKABLE_* quads)",

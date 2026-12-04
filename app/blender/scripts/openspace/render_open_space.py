@@ -123,6 +123,10 @@ VIEWS = {
     "third_person": ((0.0, L.FRONT_Y + 1.0, 2.55), (0.0, L.FRONT_Y + 9.0, 1.2), 26.0),
     "route_overview": ((-14.6, L.FRONT_Y + 1.6, 5.0), (4.0, L.BACK_Y - 8.0, 1.0), 16.0),
     "upward_membrane": ((-4.0, D["D2"]["y0"] - 2.0, 1.6), (-6.3, L.COURTS[0]["y0"] + 2.0, 7.0), 16.0),
+    # nuit baa annexes
+    "eye_door_link": ((L.DOOR_ANNEX["x"] + 0.3, L.FRONT_Y + 2.6, 1.65), (L.DOOR_ANNEX["x"], L.DOOR_ANNEX["ante_y1"], 1.4), 20.0),
+    "eye_door_past": ((L.DOOR_ANNEX["x"] + 0.9, L.DOOR_ANNEX["link_y1"] - 0.4, 1.65), (L.DOOR_ANNEX["x"], L.DOOR_ANNEX["ante_y1"], 1.3), 18.0),
+    "eye_ch1_link": ((L.CH1_ANNEX["x"] + 0.5, L.BACK_Y - 3.4, 1.65), (L.CH1_ANNEX["x"], L.CH1_ANNEX["room_y1"], 1.6), 20.0),
 }
 for name, (loc, target, lens) in VIEWS.items():
     if ONLY and name not in ONLY.split(","):
@@ -137,8 +141,9 @@ if not ONLY or "plan" in ONLY.split(","):
     for o in bpy.data.objects:
         if o.name in ("OS_Structure", "OS_Skylight_Diffusers"):
             o.hide_render = True
-    cx, cy = (L.SEG_X0 + L.SEG_X1) / 2, (L.FRONT_Y + L.BACK_Y) / 2
-    scene.camera = camera("CAM_plan", (cx, cy, 40.0), (cx, cy + 0.001, 0.0), ortho=52.0)
+    y0, y1 = L.DOOR_ANNEX["beyond_y1"] - 0.6, L.CH1_ANNEX["room_y1"] + 0.6
+    cx, cy = (L.SEG_X0 + L.SEG_X1) / 2, (y0 + y1) / 2
+    scene.camera = camera("CAM_plan", (cx, cy, 40.0), (cx, cy + 0.001, 0.0), ortho=(y1 - y0) * 1.02)
     scene.render.resolution_x, scene.render.resolution_y = 900, 1300
     scene.render.filepath = os.path.join(OUT, "plan.jpg")
     bpy.ops.render.render(write_still=True)
