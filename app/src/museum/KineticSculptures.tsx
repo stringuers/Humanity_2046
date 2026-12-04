@@ -1,12 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Html } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { artifacts, timelineYears } from '@/data/artifacts'
+import { artifacts } from '@/data/artifacts'
+import { annualMarkers } from '@/data/catalog'
 import { galleryRooms } from '@/data/rooms'
 import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
 import { useMuseumStore, useMemoryProgress } from '@/store/museumStore'
-import type { Room } from '@/types/museum'
+import type { Room, TimelineZone } from '@/types/museum'
 
 export const DURATION = 24
 const CAPTURE = new URLSearchParams(window.location.search).has('capture')
@@ -22,70 +23,147 @@ function sceneTime(time: number) {
   return CAPTURE ? 0 : window.__MUSEUM_TIME__ ?? time
 }
 
-export function TimelineSculpture() {
-  const root = useRef<THREE.Group>(null)
-  const orbit = useRef<THREE.Group>(null)
-  const openPanel = useMuseumStore((state) => state.openPanel)
-  const reducedMotion = useEffectiveReducedMotion()
-  const nodes = useMemo(
-    () =>
-      timelineYears.map((year, index) => {
-        const angle = index * 2.39996
-        const radius = 1.25 + (index % 3) * 0.38
-        return {
-          year,
-          position: [Math.cos(angle) * radius, 0.65 + index * 0.43, Math.sin(angle) * radius] as [number, number, number],
-          artifact: artifacts.find((item) => item.year === year),
-        }
-      }),
-    [],
-  )
+/**
+ * Living timeline helix. Mirrors HELIX in app/blender/scripts/hall/build_central_hall.py, which
+ * builds the static bronze rail, spokes and spine into central-hall.glb (TL_MARKER_<year> anchors).
+ * Blender (x, y, z) maps to runtime (x, z, -y); angles are Blender degrees.
+ */
+const HELIX = { radius: 2.7, z0: 1.05, step: 0.16, phi0: -135, dphi: 20.25, firstYear: 2006 } as const
+const MARKER_OFFSET = 0.17 // markers sit just outside the rail, facing outward
 
-  useFrame(({ clock }) => {
-    if (!root.current || !orbit.current || reducedMotion) return
-    const t = sceneTime(clock.elapsedTime)
-    const phase = (t / DURATION) * Math.PI * 2
-    root.current.rotation.y = phase
-    orbit.current.rotation.y = -phase
-  })
+function helixPosition(year: number, radius: number = HELIX.radius): THREE.Vector3 {
+  const index = year - HELIX.firstYear
+  const phi = THREE.MathUtils.degToRad(HELIX.phi0 + index * HELIX.dphi)
+  return new THREE.Vector3(radius * Math.cos(phi), HELIX.z0 + index * HELIX.step, -radius * Math.sin(phi))
+}
+
+const ZONE_STYLE: Record<TimelineZone, { label: string; color: string; emissive: number; metalness: number }> = {
+  'documented-period': { label: 'Documented period', color: GOLD, emissive: 0.12, metalness: 0.85 },
+  'research-and-scenarios': { label: 'Research & scenarios', color: '#8EAE91', emissive: 0.35, metalness: 0.2 },
+  'speculative-horizon': { label: 'Speculative horizon', color: IVORY, emissive: 0.75, metalness: 0.05 },
+}
+const ZONES = Object.keys(ZONE_STYLE) as TimelineZone[]
+
+function ZoneMarkers({ zone, onHover }: { zone: TimelineZone; onHover: (year: number | null) => void }) {
+  const mesh = useRef<THREE.InstancedMesh>(null)
+  const invalidate = useThree((state) => state.invalidate)
+  const selectYear = useMuseumStore((state) => state.selectYear)
+  const selectedYear = useMuseumStore((state) => state.selectedYear)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const markers = useMemo(() => annualMarkers.filter((marker) => marker.zone === zone), [zone])
+  const style = ZONE_STYLE[zone]
+
+  useLayoutEffect(() => {
+    const instances = mesh.current
+    if (!instances) return
+    const matrix = new THREE.Matrix4()
+    const quaternion = new THREE.Quaternion()
+    const scale = new THREE.Vector3()
+    const up = new THREE.Vector3(0, 1, 0)
+    markers.forEach((marker, index) => {
+      const position = helixPosition(marker.year, HELIX.radius + MARKER_OFFSET)
+      const outward = new THREE.Vector3(position.x, 0, position.z).normalize()
+      // Disc axis (cylinder Y) points outward so the face reads from the hall.
+      quaternion.setFromUnitVectors(up, outward)
+      const emphasis = marker.year === hovered || marker.year === selectedYear ? 1.4 : 1
+      const size = (marker.artifactIds.length ? 1.25 : 1) * emphasis
+      scale.set(size, size, size)
+      matrix.compose(position, quaternion, scale)
+      instances.setMatrixAt(index, matrix)
+    })
+    instances.instanceMatrix.needsUpdate = true
+    invalidate()
+  }, [hovered, invalidate, markers, selectedYear])
+
+  const yearAt = (instanceId: number | undefined) => (instanceId === undefined ? null : markers[instanceId]?.year ?? null)
 
   return (
-    <group position={[0, 0.55, 0]} name="The_Living_Timeline">
-      <group ref={root}>
-        <mesh rotation={[Math.PI / 2.6, 0, 0]} castShadow>
-          <torusGeometry args={[2.05, 0.035, 8, 96]} />
-          <meshStandardMaterial color={GOLD} metalness={0.8} roughness={0.25} />
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, markers.length]}
+      name={`Timeline_Markers_${zone}`}
+      onClick={(event) => {
+        event.stopPropagation()
+        const year = yearAt(event.instanceId)
+        if (year !== null) selectYear(year)
+      }}
+      onPointerMove={(event) => {
+        interactive(event)
+        const year = yearAt(event.instanceId)
+        if (year !== hovered) {
+          setHovered(year)
+          onHover(year)
+        }
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = 'default'
+        setHovered(null)
+        onHover(null)
+      }}
+    >
+      {zone === 'speculative-horizon'
+        ? <torusGeometry args={[0.1, 0.022, 8, 28]} />
+        : <cylinderGeometry args={[0.115, 0.115, 0.03, 28]} />}
+      <meshStandardMaterial
+        color={style.color}
+        emissive={style.color}
+        emissiveIntensity={style.emissive}
+        metalness={style.metalness}
+        roughness={0.3}
+      />
+    </instancedMesh>
+  )
+}
+
+function ExhibitGlows() {
+  // A small glowing orb marks years that hold at least one exhibit in the collection.
+  const marked = useMemo(
+    () => annualMarkers.filter((marker) => marker.artifactIds.length > 0).map((marker) => ({
+      year: marker.year,
+      position: helixPosition(marker.year, HELIX.radius + MARKER_OFFSET + 0.07),
+      color: artifacts.find((item) => item.id === marker.artifactIds[0])?.color ?? GOLD,
+    })),
+    [],
+  )
+  return (
+    <group name="Timeline_Exhibit_Glows">
+      {marked.map((item) => (
+        <mesh key={item.year} position={item.position} raycast={() => null}>
+          <sphereGeometry args={[0.055, 16, 12]} />
+          <meshStandardMaterial color={item.color} emissive={item.color} emissiveIntensity={1.6} toneMapped={false} />
         </mesh>
-        <mesh rotation={[Math.PI / 1.9, 0.4, 0.3]} castShadow>
-          <torusGeometry args={[1.48, 0.025, 8, 72]} />
-          <meshStandardMaterial color={IVORY} emissive={GOLD} emissiveIntensity={0.15} />
-        </mesh>
-        <group ref={orbit}>
-          {nodes.map((node) => (
-            <mesh key={node.year} position={node.position} castShadow>
-              <icosahedronGeometry args={[node.artifact ? 0.21 : 0.14, 1]} />
-              <meshStandardMaterial
-                color={node.artifact?.color ?? GOLD}
-                emissive={node.artifact?.color ?? GOLD}
-                emissiveIntensity={node.artifact ? 0.6 : 0.22}
-                roughness={0.28}
-              />
-            </mesh>
-          ))}
-        </group>
-        <mesh
-          onClick={(event) => {
-            interactive(event)
-            openPanel('timeline')
-          }}
-          onPointerOver={interactive}
-          onPointerOut={() => (document.body.style.cursor = 'default')}
+      ))}
+    </group>
+  )
+}
+
+export function TimelineSculpture() {
+  const openPanel = useMuseumStore((state) => state.openPanel)
+  const [hovered, setHovered] = useState<number | null>(null)
+  const hoveredMarker = hovered === null ? null : annualMarkers.find((marker) => marker.year === hovered) ?? null
+
+  return (
+    <group name="The_Living_Timeline">
+      {ZONES.map((zone) => <ZoneMarkers key={zone} zone={zone} onHover={setHovered} />)}
+      <ExhibitGlows />
+      {hoveredMarker && (
+        <Html
+          position={helixPosition(hoveredMarker.year, HELIX.radius + 0.75).toArray()}
+          center
+          distanceFactor={14}
+          zIndexRange={[16, 0]}
+          style={{ pointerEvents: 'none' }}
         >
-          <cylinderGeometry args={[0.055, 0.055, 4.1, 12]} />
-          <meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.45} />
-        </mesh>
-      </group>
-      <Html position={[0, 4.45, 0]} center distanceFactor={18} zIndexRange={[15, 0]}>
+          {/* Inline override: .hotspot enables pointer events, which would steal hover from the canvas. */}
+          <div className="hotspot" role="status" style={{ pointerEvents: 'none' }}>
+            {hoveredMarker.year} <span>{ZONE_STYLE[hoveredMarker.zone].label} · {hoveredMarker.artifactIds.length
+              ? `${hoveredMarker.artifactIds.length} exhibit${hoveredMarker.artifactIds.length > 1 ? 's' : ''}`
+              : 'No exhibit recorded'}</span>
+          </div>
+        </Html>
+      )}
+      {/* Plinth label at the dais front, at eye level and clear of the HUD. */}
+      <Html position={[0, 0.95, 4.75]} center distanceFactor={10} zIndexRange={[15, 0]}>
         <button className="hotspot hotspot--timeline" onClick={() => openPanel('timeline')}>
           <span className="hotspot__pulse" />
           Living timeline <span>2006—2046</span>

@@ -62,7 +62,7 @@ export const rooms: Room[] = [
     id: 'forum',
     title: 'The Forum of Possibilities',
     shortTitle: 'The Forum',
-    description: 'Every memory you recover returns light to the possibility tree. The Forum is a shared conclusion—and a glimpse of the museum the six completed challenges will become.',
+    description: 'Every memory you recover returns light to the possibility tree. Reflect on the exhibits you discovered and the possibilities they open. Five challenge integrations await their official briefs.',
     camera: [0, 3.6, 18],
     target: [0, 2.4, 28],
     map: [50, 88],

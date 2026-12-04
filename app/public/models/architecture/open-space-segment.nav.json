@@ -1,0 +1,1163 @@
+{
+ "id": "open-space-segment",
+ "version": "1.0.0",
+ "units": "meters",
+ "frame": "module-local runtime (x, y-up, z); Blender (x,y,z)->(x,z,-y)",
+ "layoutSource": "~/Downloads/Open-Space-walkable-layout.html (CONFIG translated in blender/scripts/openspace/layout.py)",
+ "chronology": {
+  "axis": "+x",
+  "yearNow": 2026,
+  "metersPerYear": 3.6,
+  "xOfYear": "(year-2026)*metersPerYear",
+  "segmentYears": [
+   2022,
+   2030
+  ],
+  "past": "x<0 real",
+  "future": "x>0 imagined"
+ },
+ "domains": [
+  {
+   "id": "D1",
+   "proposedName": "Living Systems",
+   "proposedThemes": [
+    "health",
+    "water-food",
+    "climate"
+   ],
+   "z": [
+    -13.5,
+    -3.5
+   ]
+  },
+  {
+   "id": "D2",
+   "proposedName": "Knowledge and Making",
+   "proposedThemes": [
+    "ai",
+    "energy-materials",
+    "space"
+   ],
+   "z": [
+    -27.5,
+    -17.5
+   ]
+  },
+  {
+   "id": "D3",
+   "proposedName": "Shared Worlds",
+   "proposedThemes": [
+    "cities",
+    "education",
+    "cooperation",
+    "culture"
+   ],
+   "z": [
+    -41.5,
+    -31.5
+   ]
+  }
+ ],
+ "walkable": {
+  "FOYER": {
+   "x": [
+    -15.85,
+    15.85
+   ],
+   "z": [
+    -3.5,
+    0.15
+   ]
+  },
+  "D1": {
+   "x": [
+    -15.85,
+    15.85
+   ],
+   "z": [
+    -11.98,
+    -3.5
+   ]
+  },
+  "D2": {
+   "x": [
+    -15.85,
+    15.85
+   ],
+   "z": [
+    -25.98,
+    -17.5
+   ]
+  },
+  "D3": {
+   "x": [
+    -15.85,
+    15.85
+   ],
+   "z": [
+    -39.98,
+    -31.5
+   ]
+  },
+  "PATH": {
+   "x": [
+    -2.8,
+    2.8
+   ],
+   "z": [
+    -46.65,
+    0.15
+   ]
+  },
+  "P1": {
+   "x": [
+    -12.0,
+    -9.6
+   ],
+   "z": [
+    -17.5,
+    -11.88
+   ]
+  },
+  "P2": {
+   "x": [
+    9.6,
+    12.0
+   ],
+   "z": [
+    -31.5,
+    -25.88
+   ]
+  },
+  "APRON": {
+   "x": [
+    -15.85,
+    15.85
+   ],
+   "z": [
+    -46.65,
+    -41.5
+   ]
+  }
+ },
+ "walkableRule": "A point is walkable if a disc of the avatar radius (0.3 m) fits inside the union of walkable rects and intersects no collider box.",
+ "colliders": [
+  {
+   "name": "COLLIDER_WALL_D1_0",
+   "center": [
+    -14.225,
+    2.0,
+    -12.815
+   ],
+   "size": [
+    3.95,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D1_1",
+   "center": [
+    -6.175,
+    2.0,
+    -12.815
+   ],
+   "size": [
+    6.35,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D1_2",
+   "center": [
+    9.6,
+    2.0,
+    -12.815
+   ],
+   "size": [
+    13.2,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D2_3",
+   "center": [
+    -9.6,
+    2.0,
+    -26.815
+   ],
+   "size": [
+    13.2,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D2_4",
+   "center": [
+    6.175,
+    2.0,
+    -26.815
+   ],
+   "size": [
+    6.35,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D2_5",
+   "center": [
+    14.225,
+    2.0,
+    -26.815
+   ],
+   "size": [
+    3.95,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D3_6",
+   "center": [
+    -9.6,
+    2.0,
+    -40.815
+   ],
+   "size": [
+    13.2,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_WALL_D3_7",
+   "center": [
+    9.6,
+    2.0,
+    -40.815
+   ],
+   "size": [
+    13.2,
+    4.0,
+    1.47
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2022",
+   "center": [
+    -14.4,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2024",
+   "center": [
+    -7.2,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2025",
+   "center": [
+    -3.6,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2027",
+   "center": [
+    3.6,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2028",
+   "center": [
+    7.2,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2029",
+   "center": [
+    10.8,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D1_2030",
+   "center": [
+    14.4,
+    0.5,
+    -12.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2022",
+   "center": [
+    -14.4,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2023",
+   "center": [
+    -10.8,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2024",
+   "center": [
+    -7.2,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2025",
+   "center": [
+    -3.6,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2027",
+   "center": [
+    3.6,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2028",
+   "center": [
+    7.2,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D2_2030",
+   "center": [
+    14.4,
+    0.5,
+    -26.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2022",
+   "center": [
+    -14.4,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2023",
+   "center": [
+    -10.8,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2024",
+   "center": [
+    -7.2,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2025",
+   "center": [
+    -3.6,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2027",
+   "center": [
+    3.6,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2028",
+   "center": [
+    7.2,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2029",
+   "center": [
+    10.8,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLINTH_D3_2030",
+   "center": [
+    14.4,
+    0.5,
+    -40.56
+   ],
+   "size": [
+    1.4,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C1_30",
+   "center": [
+    -14.1,
+    0.5,
+    -15.5
+   ],
+   "size": [
+    3.7,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C1_31",
+   "center": [
+    -6.175,
+    0.5,
+    -15.5
+   ],
+   "size": [
+    6.35,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C1_32",
+   "center": [
+    9.475,
+    0.5,
+    -15.5
+   ],
+   "size": [
+    12.95,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C2_33",
+   "center": [
+    -9.475,
+    0.5,
+    -29.5
+   ],
+   "size": [
+    12.95,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C2_34",
+   "center": [
+    6.175,
+    0.5,
+    -29.5
+   ],
+   "size": [
+    6.35,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_PLANTER_C2_35",
+   "center": [
+    14.1,
+    0.5,
+    -29.5
+   ],
+   "size": [
+    3.7,
+    1.0,
+    3.56
+   ]
+  },
+  {
+   "name": "COLLIDER_FRONT_W",
+   "center": [
+    -9.855,
+    2.0,
+    0.8
+   ],
+   "size": [
+    13.01,
+    4.0,
+    1.2
+   ]
+  },
+  {
+   "name": "COLLIDER_FRONT_E",
+   "center": [
+    9.855,
+    2.0,
+    0.8
+   ],
+   "size": [
+    13.01,
+    4.0,
+    1.2
+   ]
+  },
+  {
+   "name": "COLLIDER_BACK_38",
+   "center": [
+    -9.055,
+    2.0,
+    -47.0
+   ],
+   "size": [
+    14.61,
+    4.0,
+    0.52
+   ]
+  },
+  {
+   "name": "COLLIDER_BACK_39",
+   "center": [
+    9.055,
+    2.0,
+    -47.0
+   ],
+   "size": [
+    14.61,
+    4.0,
+    0.52
+   ]
+  },
+  {
+   "name": "COLLIDER_SEAM_WEST",
+   "center": [
+    -16.36,
+    2.0,
+    -23.25
+   ],
+   "size": [
+    0.52,
+    4.0,
+    47.5
+   ]
+  },
+  {
+   "name": "COLLIDER_SEAM_EAST",
+   "center": [
+    16.36,
+    2.0,
+    -23.25
+   ],
+   "size": [
+    0.52,
+    4.0,
+    47.5
+   ]
+  },
+  {
+   "name": "COLLIDER_RING_W",
+   "center": [
+    -1.987,
+    0.8,
+    -22.5
+   ],
+   "size": [
+    0.6,
+    1.6,
+    0.6
+   ]
+  },
+  {
+   "name": "COLLIDER_RING_E",
+   "center": [
+    1.987,
+    0.8,
+    -22.5
+   ],
+   "size": [
+    0.6,
+    1.6,
+    0.6
+   ]
+  },
+  {
+   "name": "COLLIDER_COLUMN_01",
+   "center": [
+    -7.0,
+    1.5,
+    -1.2
+   ],
+   "size": [
+    1.3,
+    3.0,
+    1.3
+   ]
+  },
+  {
+   "name": "COLLIDER_COLUMN_02",
+   "center": [
+    7.0,
+    1.5,
+    -1.2
+   ],
+   "size": [
+    1.3,
+    3.0,
+    1.3
+   ]
+  },
+  {
+   "name": "COLLIDER_COLUMN_07",
+   "center": [
+    -7.5,
+    1.5,
+    -44.525
+   ],
+   "size": [
+    1.3,
+    3.0,
+    1.3
+   ]
+  },
+  {
+   "name": "COLLIDER_COLUMN_08",
+   "center": [
+    7.5,
+    1.5,
+    -44.525
+   ],
+   "size": [
+    1.3,
+    3.0,
+    1.3
+   ]
+  }
+ ],
+ "passages": [
+  {
+   "id": "P1",
+   "year": 2023,
+   "x": -10.8,
+   "z": [
+    -17.5,
+    -13.5
+   ]
+  },
+  {
+   "id": "P2",
+   "year": 2029,
+   "x": 10.8,
+   "z": [
+    -31.5,
+    -27.5
+   ]
+  }
+ ],
+ "anchors": {
+  "NAV_OPEN_SPACE_ENTRY": [
+   0.0,
+   0.0,
+   -0.7
+  ],
+  "SPAWN_AVATAR": [
+   0.0,
+   0.0,
+   -1.7
+  ],
+  "INSTALLATION_2026": [
+   0.0,
+   0.0,
+   -22.5
+  ],
+  "CAM_OS_EYE": [
+   0.0,
+   1.65,
+   -0.5
+  ],
+  "CAM_OS_EYE_TARGET": [
+   0.0,
+   2.6,
+   -11.5
+  ],
+  "CAM_OS_THIRD": [
+   0.0,
+   2.5,
+   1.7
+  ],
+  "CAM_OS_THIRD_TARGET": [
+   0.0,
+   1.3,
+   -5.5
+  ],
+  "CHALLENGE_ENTRANCE_ch2": [
+   0.0,
+   0.0,
+   -46.0
+  ],
+  "PASSAGE_P1_A": [
+   -10.8,
+   0.0,
+   -12.7
+  ],
+  "PASSAGE_P1_B": [
+   -10.8,
+   0.0,
+   -18.3
+  ],
+  "PASSAGE_P2_A": [
+   10.8,
+   0.0,
+   -26.7
+  ],
+  "PASSAGE_P2_B": [
+   10.8,
+   0.0,
+   -32.3
+  ],
+  "DOMAIN_D1_PATH": [
+   0.0,
+   0.0,
+   -6.5
+  ],
+  "DOMAIN_D2_PATH": [
+   0.0,
+   0.0,
+   -20.5
+  ],
+  "DOMAIN_D3_PATH": [
+   0.0,
+   0.0,
+   -34.5
+  ],
+  "SEGMENT_SEAM_WEST": [
+   -16.2,
+   0.0,
+   -23.25
+  ],
+  "SEGMENT_SEAM_EAST": [
+   16.2,
+   0.0,
+   -23.25
+  ],
+  "COLUMN_01": [
+   -7.0,
+   0.0,
+   -1.2
+  ],
+  "COLUMN_02": [
+   7.0,
+   0.0,
+   -1.2
+  ],
+  "COLUMN_03": [
+   -6.3,
+   0.0,
+   -15.5
+  ],
+  "COLUMN_04": [
+   6.3,
+   0.0,
+   -15.5
+  ],
+  "COLUMN_05": [
+   -6.3,
+   0.0,
+   -29.5
+  ],
+  "COLUMN_06": [
+   5.4,
+   0.0,
+   -29.5
+  ],
+  "COLUMN_07": [
+   -7.5,
+   0.0,
+   -44.525
+  ],
+  "COLUMN_08": [
+   7.5,
+   0.0,
+   -44.525
+  ],
+  "EXHIBIT_D1_2022": [
+   -14.4,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2024": [
+   -7.2,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2025": [
+   -3.6,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2027": [
+   3.6,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2028": [
+   7.2,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2029": [
+   10.8,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D1_2030": [
+   14.4,
+   0.95,
+   -12.56
+  ],
+  "EXHIBIT_D2_2022": [
+   -14.4,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2023": [
+   -10.8,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2024": [
+   -7.2,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2025": [
+   -3.6,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2027": [
+   3.6,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2028": [
+   7.2,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D2_2030": [
+   14.4,
+   0.95,
+   -26.56
+  ],
+  "EXHIBIT_D3_2022": [
+   -14.4,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2023": [
+   -10.8,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2024": [
+   -7.2,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2025": [
+   -3.6,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2027": [
+   3.6,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2028": [
+   7.2,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2029": [
+   10.8,
+   0.95,
+   -40.56
+  ],
+  "EXHIBIT_D3_2030": [
+   14.4,
+   0.95,
+   -40.56
+  ],
+  "NAV_D1_2022": [
+   -14.4,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2023": [
+   -10.8,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2024": [
+   -7.2,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2025": [
+   -3.6,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2027": [
+   3.6,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2028": [
+   7.2,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2029": [
+   10.8,
+   0.0,
+   -5.1
+  ],
+  "NAV_D1_2030": [
+   14.4,
+   0.0,
+   -5.1
+  ],
+  "NAV_D2_2022": [
+   -14.4,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2023": [
+   -10.8,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2024": [
+   -7.2,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2025": [
+   -3.6,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2027": [
+   3.6,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2028": [
+   7.2,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2029": [
+   10.8,
+   0.0,
+   -19.1
+  ],
+  "NAV_D2_2030": [
+   14.4,
+   0.0,
+   -19.1
+  ],
+  "NAV_D3_2022": [
+   -14.4,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2023": [
+   -10.8,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2024": [
+   -7.2,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2025": [
+   -3.6,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2027": [
+   3.6,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2028": [
+   7.2,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2029": [
+   10.8,
+   0.0,
+   -33.1
+  ],
+  "NAV_D3_2030": [
+   14.4,
+   0.0,
+   -33.1
+  ]
+ },
+ "addressableNodes": {
+  "CHALLENGE_VEIL_ch2": "Hide when the chapter module is available.",
+  "SEAM_WEST": "Hide when the adjacent western segment is loaded.",
+  "SEAM_EAST": "Hide when the adjacent eastern segment is loaded.",
+  "OS_Installation_2026": "2026 transition ring (bronze); may be animated/lit at runtime.",
+  "OS_Structure": "Membrane + branching columns + apertures (single implicit surface)."
+ },
+ "proposedWorldPlacement": {
+  "position": [
+   0.0,
+   0.0,
+   -17.0
+  ],
+  "rotationY": 0.0,
+  "note": "PROPOSAL ONLY. Entrance meets the Hall's collection portal (PORTAL_collection_OUTER runtime z=-16.4). Overlaps the radial gallery-02/03 footprints; acceptable only while one destination loads at a time. CODEX decides."
+ }
+}

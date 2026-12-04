@@ -5,7 +5,12 @@ let manifestPromise;
 async function unzip(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Asset resource ${response.status}: ${url}`);
-  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const raw = new Uint8Array(await response.arrayBuffer());
+  // HUMANITY 2046 (CLAUDE, CL-001): servers such as `vite preview` send *.gz with
+  // Content-Encoding: gzip, so the browser has already inflated the body. Only gunzip
+  // when the gzip magic bytes are still present.
+  if (raw[0] !== 0x1f || raw[1] !== 0x8b) return raw.buffer;
+  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 export async function openAsset(THREE, base, options) {
   manifestPromise ??= unzip(new URL('data.json.gz', base)).then(b => JSON.parse(new TextDecoder().decode(b))).catch(e => {manifestPromise = null; throw e;});

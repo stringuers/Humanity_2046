@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { MuseumScene } from '@/museum/MuseumScene'
 import { useMuseumStore } from '@/store/museumStore'
 import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
+import { AdaptiveRenderQuality, MuseumReflections } from './RendererQuality'
 
 function RendererLifecycle() {
   const gl = useThree((state) => state.gl)
@@ -55,6 +56,8 @@ export function MuseumCanvas() {
         }
       >
         <RendererLifecycle />
+        <MuseumReflections />
+        <AdaptiveRenderQuality active={!capture && !reducedMotion} />
         <Suspense fallback={null}>
           <MuseumScene />
         </Suspense>

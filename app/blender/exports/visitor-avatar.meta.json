@@ -1,0 +1,484 @@
+{
+ "file": "public/models/avatar/visitor-avatar.glb",
+ "version": "1.0.0",
+ "source": [
+  "blender/scripts/avatar/build_avatar.py"
+ ],
+ "blend": "blender/scenes/visitor-avatar.blend",
+ "licence": "CC0 inputs: MakeHuman base mesh/macro targets/game-engine weights (data files from the MPFB 2.0.18 package; base.obj header 'explicitly released as CC0 in september 2020', weights JSON 'license: CC0') and makehuman_system_assets_cc0.zip (manifest: all 94 assets CC0; .mhclo/.mhmat headers repeat it). MPFB's GPL code and rig files were NOT used. Skeleton, fitting, weights transfer and animation are original HUMANITY 2046 work.",
+ "details": "See public/models/avatar/visitor-avatar.meta.json (skeleton bones, clips, locomotion, recipe).",
+ "limitations": [
+  "Clips: Idle (4 s) and Walk (1 s, in place). Optional Turn/Run clips not produced.",
+  "Procedural keyframe animation (no motion capture); foot planting is approximate.",
+  "Face is not rigged (no expressions); fingers have a fixed relaxed curl.",
+  "Not wired into the runtime; movement speed and state machine need CODEX."
+ ],
+ "id": "visitor-avatar",
+ "units": "meters",
+ "upAxis": "Y (glTF); Blender source Z-up",
+ "bytes": 1794172,
+ "sha256": "292aa6ffd3a98a64b0447820c8751b08ca1eb5580394c4eaae881cbaa53c3b49",
+ "generator": "Khronos glTF Blender I/O v5.3.43",
+ "triangles": 28260,
+ "vertices": 15712,
+ "drawPrimitives": 6,
+ "imageBytes": 671583,
+ "images": [
+  {
+   "name": "T_avatar_M_Visitor_Body",
+   "mime": "image/jpeg",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "bytes": 93492
+  },
+  {
+   "name": "T_avatar_M_Visitor_Clothes_normal",
+   "mime": "image/jpeg",
+   "pixels": [
+    512,
+    512
+   ],
+   "bytes": 22529
+  },
+  {
+   "name": "T_avatar_M_Visitor_Clothes",
+   "mime": "image/jpeg",
+   "pixels": [
+    1024,
+    1024
+   ],
+   "bytes": 116573
+  },
+  {
+   "name": "T_avatar_M_Visitor_Eyebrows",
+   "mime": "image/png",
+   "pixels": [
+    512,
+    512
+   ],
+   "bytes": 100621
+  },
+  {
+   "name": "T_avatar_M_Visitor_Eyes",
+   "mime": "image/jpeg",
+   "pixels": [
+    512,
+    512
+   ],
+   "bytes": 20521
+  },
+  {
+   "name": "T_avatar_M_Visitor_Hair",
+   "mime": "image/png",
+   "pixels": [
+    512,
+    512
+   ],
+   "bytes": 269603
+  },
+  {
+   "name": "T_avatar_M_Visitor_Shoes",
+   "mime": "image/jpeg",
+   "pixels": [
+    512,
+    512
+   ],
+   "bytes": 48244
+  }
+ ],
+ "materials": [
+  {
+   "name": "M_Visitor_Body",
+   "baseColorTexture": true,
+   "normalTexture": false,
+   "metallic": 0,
+   "roughness": 0.550000011920929,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "OPAQUE"
+  },
+  {
+   "name": "M_Visitor_Clothes",
+   "baseColorTexture": true,
+   "normalTexture": true,
+   "metallic": 0,
+   "roughness": 0.8199999928474426,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "OPAQUE"
+  },
+  {
+   "name": "M_Visitor_Eyebrows",
+   "baseColorTexture": true,
+   "normalTexture": false,
+   "metallic": 0,
+   "roughness": 0.699999988079071,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "MASK"
+  },
+  {
+   "name": "M_Visitor_Eyes",
+   "baseColorTexture": true,
+   "normalTexture": false,
+   "metallic": 0,
+   "roughness": 0.15000000596046448,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "OPAQUE"
+  },
+  {
+   "name": "M_Visitor_Hair",
+   "baseColorTexture": true,
+   "normalTexture": false,
+   "metallic": 0,
+   "roughness": 0.6000000238418579,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "MASK"
+  },
+  {
+   "name": "M_Visitor_Shoes",
+   "baseColorTexture": true,
+   "normalTexture": false,
+   "metallic": 0,
+   "roughness": 0.5,
+   "doubleSided": true,
+   "emissive": null,
+   "alphaMode": "OPAQUE"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "Visitor_body",
+   "primitives": 1,
+   "triangles": 15492,
+   "vertices": 8449,
+   "geometryBytes": 532300
+  },
+  {
+   "name": "Visitor_clothes",
+   "primitives": 1,
+   "triangles": 5996,
+   "vertices": 3511,
+   "geometryBytes": 218548
+  },
+  {
+   "name": "Visitor_eyebrows",
+   "primitives": 1,
+   "triangles": 192,
+   "vertices": 124,
+   "geometryBytes": 7600
+  },
+  {
+   "name": "Visitor_eyes",
+   "primitives": 1,
+   "triangles": 172,
+   "vertices": 96,
+   "geometryBytes": 6024
+  },
+  {
+   "name": "Visitor_hair",
+   "primitives": 1,
+   "triangles": 3344,
+   "vertices": 1794,
+   "geometryBytes": 113352
+  },
+  {
+   "name": "Visitor_shoes",
+   "primitives": 1,
+   "triangles": 3064,
+   "vertices": 1738,
+   "geometryBytes": 108760
+  }
+ ],
+ "boundsRuntimeYUp": {
+  "min": [
+   -0.566,
+   -0.017,
+   -0.135
+  ],
+  "max": [
+   0.566,
+   1.746,
+   0.377
+  ]
+ },
+ "extensionsUsed": [
+  "KHR_materials_specular"
+ ],
+ "anchorsRuntime": {
+  "index_03_l": [
+   0.0,
+   0.0254,
+   -0.0
+  ],
+  "index_02_l": [
+   0.0,
+   0.0284,
+   -0.0
+  ],
+  "index_01_l": [
+   0.0048,
+   0.1132,
+   0.0286
+  ],
+  "middle_03_l": [
+   0.0,
+   0.0301,
+   0.0
+  ],
+  "middle_02_l": [
+   -0.0,
+   0.037,
+   0.0
+  ],
+  "middle_01_l": [
+   0.0,
+   0.1125,
+   0
+  ],
+  "pinky_03_l": [
+   -0.0,
+   0.0171,
+   0.0
+  ],
+  "pinky_02_l": [
+   0.0,
+   0.0233,
+   0.0
+  ],
+  "pinky_01_l": [
+   0.0055,
+   0.0954,
+   -0.0415
+  ],
+  "ring_03_l": [
+   -0.0,
+   0.0272,
+   -0.0
+  ],
+  "ring_02_l": [
+   -0.0,
+   0.0326,
+   0.0
+  ],
+  "ring_01_l": [
+   -0.0003,
+   0.1061,
+   -0.0213
+  ],
+  "thumb_03_l": [
+   0.0,
+   0.0399,
+   0.0
+  ],
+  "thumb_02_l": [
+   0.0,
+   0.0337,
+   0.0
+  ],
+  "thumb_01_l": [
+   0.0036,
+   0.0411,
+   0.0268
+  ],
+  "hand_l": [
+   0.0,
+   0.2675,
+   -0.0
+  ],
+  "lowerarm_l": [
+   0.0,
+   0.252,
+   0.0
+  ],
+  "upperarm_l": [
+   -0.0,
+   0.1665,
+   0
+  ],
+  "clavicle_l": [
+   0.0228,
+   0.148,
+   0.0316
+  ],
+  "index_03_r": [
+   0.0,
+   0.0254,
+   -0.0
+  ],
+  "index_02_r": [
+   -0.0,
+   0.0284,
+   0.0
+  ],
+  "index_01_r": [
+   -0.0048,
+   0.1132,
+   0.0286
+  ],
+  "middle_03_r": [
+   0.0,
+   0.0301,
+   0.0
+  ],
+  "middle_02_r": [
+   -0.0,
+   0.037,
+   0.0
+  ],
+  "middle_01_r": [
+   -0.0,
+   0.1125,
+   0.0
+  ],
+  "pinky_03_r": [
+   0.0,
+   0.0171,
+   0.0
+  ],
+  "pinky_02_r": [
+   -0.0,
+   0.0233,
+   -0.0
+  ],
+  "pinky_01_r": [
+   -0.0055,
+   0.0954,
+   -0.0415
+  ],
+  "ring_03_r": [
+   0.0,
+   0.0272,
+   -0.0
+  ],
+  "ring_02_r": [
+   -0.0,
+   0.0326,
+   0.0
+  ],
+  "ring_01_r": [
+   0.0003,
+   0.1061,
+   -0.0213
+  ],
+  "thumb_03_r": [
+   -0.0,
+   0.0399,
+   0.0
+  ],
+  "thumb_02_r": [
+   0.0,
+   0.0337,
+   0.0
+  ],
+  "thumb_01_r": [
+   -0.0036,
+   0.0411,
+   0.0268
+  ],
+  "hand_r": [
+   -0.0,
+   0.2675,
+   -0.0
+  ],
+  "lowerarm_r": [
+   0.0,
+   0.252,
+   0.0
+  ],
+  "upperarm_r": [
+   0.0,
+   0.1665,
+   -0.0
+  ],
+  "clavicle_r": [
+   -0.0228,
+   0.148,
+   0.0316
+  ],
+  "head": [
+   0.0,
+   0.1031,
+   0.0
+  ],
+  "neck_01": [
+   -0.0,
+   0.2163,
+   -0.0
+  ],
+  "spine_03": [
+   -0.0,
+   0.1372,
+   -0.0
+  ],
+  "spine_02": [
+   -0.0,
+   0.0605,
+   -0.0
+  ],
+  "spine_01": [
+   -0.0,
+   0.1589,
+   0.0
+  ],
+  "ball_l": [
+   -0.0,
+   0.1406,
+   0.0
+  ],
+  "foot_l": [
+   0.0,
+   0.4362,
+   -0.0
+  ],
+  "calf_l": [
+   -0.0,
+   0.4176,
+   0.0
+  ],
+  "thigh_l": [
+   0.1085,
+   -0.0034,
+   -0.0113
+  ],
+  "ball_r": [
+   0.0,
+   0.1406,
+   0.0
+  ],
+  "foot_r": [
+   -0.0,
+   0.4362,
+   0.0
+  ],
+  "calf_r": [
+   -0.0,
+   0.4176,
+   -0.0
+  ],
+  "thigh_r": [
+   -0.1085,
+   -0.0034,
+   -0.0113
+  ],
+  "pelvis": [
+   -0.0,
+   -0.003,
+   0.924
+  ],
+  "Root": [
+   0,
+   0,
+   0
+  ],
+  "VisitorRig": [
+   0,
+   0,
+   0
+  ]
+ }
+}
