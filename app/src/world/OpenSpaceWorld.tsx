@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { createWalkWorld, parseNavigationMetadata, type NavigationMetadata } from '@/engine/walk/navMetadata'
 import { WalkingRig } from '@/engine/walk/WalkingRig'
 import { walkingRuntimeStore } from '@/engine/walk/runtimeStore'
@@ -13,16 +14,22 @@ import type { ProximityTarget } from '@/engine/walk/proximity'
 import { canStand, type Point3, type WalkWorld } from '@/engine/walk/worldLayout'
 import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
 import { useMuseumStore } from '@/store/museumStore'
+import { EXPLOITS } from '@/data/exploits'
 import {
-  AVATAR, EXHIBIT_BINDINGS, OPEN_SPACE_ORIGIN, SEGMENTS, buildWorldMap, withApprovedDomains, type ExhibitBinding,
+  ANNEXES, AVATAR, EXHIBIT_BINDINGS, OPEN_SPACE_ORIGIN, SEGMENTS, buildWorldMap, withApprovedDomains, type ExhibitBinding,
 } from './worldContract'
 import { useWorldStore } from './worldStore'
 import { buildRouteGrid, type RouteGrid } from './route'
-import { interactWith, relocateToYear, requestRouteTo, setActiveRouteGrid, startWorldBridge } from './worldRuntime'
+import { placeExploits, type PlacedExploit } from './exploitPlacement'
+import { useChallengeStore } from './challenges'
+import {
+  CHALLENGE_PREFIX, DOOR_ID, EXPLOIT_PREFIX, GUIDE_ID, interactWith, openDoorGate, relocateToYear, requestRouteTo,
+  setActiveRouteGrid, setActiveWorld, startWorldBridge,
+} from './worldRuntime'
 
 const segment = SEGMENTS.find((s) => s.status === 'built' && s.model && s.nav)!
 
-interface LoadedWorld { nav: NavigationMetadata; world: WalkWorld; grid: RouteGrid }
+interface LoadedWorld { nav: NavigationMetadata; world: WalkWorld; grid: RouteGrid; exploits: PlacedExploit[] }
 
 type JsonPassage = { id: string; year: number; x: number; z: [number, number] }
 function readPassages(raw: unknown): JsonPassage[] {
@@ -46,8 +53,9 @@ function loadWorld(): Promise<LoadedWorld> {
       // Start the visitor a few metres inside the entrance so the follow camera has room behind them.
       const start = { x: authored.spawn.x, y: authored.spawn.y, z: authored.spawn.z - 3.4 }
       const world = canStand(authored, start) ? { ...authored, spawn: start } : authored
-      useWorldStore.getState().setMap(buildWorldMap(nav, readPassages(raw)))
-      return { nav, world, grid: buildRouteGrid(world) }
+      const exploits = placeExploits(world, EXPLOITS)
+      useWorldStore.getState().setMap({ ...buildWorldMap(nav, readPassages(raw)), exploits })
+      return { nav, world, grid: buildRouteGrid(world), exploits }
     })
     .catch((error) => { loading = null; throw error })
   return loading
@@ -56,6 +64,17 @@ function loadWorld(): Promise<LoadedWorld> {
 
 function OpenSpaceArchitecture() {
   const { scene } = useGLTF(segment.model!)
+  const doorOpen = useChallengeStore((s) => s.doorOpen)
+  const leaves = useMemo(() => ANNEXES.doorPast.leaves.map((n) => scene.getObjectByName(n) ?? null), [scene])
+  // Hinged leaves swing into the threshold (+Z) once the door is unlocked; damped, frame-rate independent.
+  useFrame((_, delta) => {
+    const k = 1 - Math.exp(-delta * 2.2)
+    leaves.forEach((leaf, i) => {
+      if (!leaf) return
+      const target = doorOpen ? (i === 0 ? -1.35 : 1.35) : 0
+      leaf.rotation.y += (target - leaf.rotation.y) * k
+    })
+  })
   useEffect(() => {
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
@@ -142,6 +161,87 @@ function inspectionFraming(binding: ExhibitBinding, world: WalkWorld): { target:
   return { target: { x: a.x, y: a.y + 0.38, z: a.z }, eye: { x: a.x + dx * 1.75, y: a.y + 0.72, z: a.z + dz * 1.75 } }
 }
 
+/** Warm light inside the roofed annexes (their oculi admit little of the sun at runtime). */
+function AnnexLights({ world }: { world: WalkWorld }) {
+  const spots = ['DOOR_PAST', 'DOOR_PAST_LINK', 'DOOR_PAST_BEYOND', 'CHALLENGE_ENTRANCE_ch1', 'CHALLENGE_LINK_ch1']
+    .map((n) => [n, world.anchors[n]] as const).filter(([, a]) => !!a)
+  const doorOpen = useChallengeStore((s) => s.doorOpen)
+  return (
+    <>
+      {spots.map(([name, a]) => (
+        <pointLight key={name} position={[a.x, 3.1, a.z]} distance={6.5} decay={2}
+          intensity={name === 'DOOR_PAST_BEYOND' ? (doorOpen ? 9 : 0) : name.startsWith('CHALLENGE') ? 7 : 6}
+          color={name.startsWith('CHALLENGE') ? '#FFD7A6' : '#FFF0D6'} />
+      ))}
+    </>
+  )
+}
+
+/** The museum guide: the same rigged human (cloned skeleton), standing on the D2 future timeline, idle. */
+function GuideFigure({ world }: { world: WalkWorld }) {
+  const { scene, animations } = useGLTF(AVATAR.url)
+  const spot = world.anchors[ANNEXES.guide.anchor]
+  const model = useMemo(() => {
+    const m = cloneSkinned(scene)
+    m.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      o.castShadow = true
+      const tint = (mat: THREE.Material) => {
+        const c = mat.clone() as THREE.MeshStandardMaterial
+        if (/jacket|top|shirt|coat|hoodie/i.test(mat.name) && c.color) c.color.multiplyScalar(0.45)
+        return c
+      }
+      o.material = Array.isArray(o.material) ? o.material.map(tint) : tint(o.material)
+    })
+    return m
+  }, [scene])
+  const mixer = useRef<THREE.AnimationMixer | null>(null)
+  useEffect(() => {
+    const m = new THREE.AnimationMixer(model)
+    const idle = animations.find((c) => /idle/i.test(c.name))
+    if (idle) m.clipAction(idle).play()
+    mixer.current = m
+    return () => { m.stopAllAction(); m.uncacheRoot(model); mixer.current = null }
+  }, [model, animations])
+  useFrame((_, delta) => { mixer.current?.update(Math.min(delta, 0.1)) })
+  if (!spot) return null
+  // Faces the 2026 path (−X), toward visitors arriving along the D2 timeline.
+  return <primitive object={model} position={[spot.x, spot.y, spot.z]} rotation={[0, -Math.PI / 2, 0]} />
+}
+
+/** Catalogue points: solid = real (past), hollow ring = imagined (future); editorial accent. 2 draw calls. */
+function ExploitMedallions({ points }: { points: PlacedExploit[] }) {
+  const read = useWorldStore((s) => s.readExploits)
+  const real = points.filter((p) => p.nature === 'réel'), imagined = points.filter((p) => p.nature === 'imaginé')
+  const disc = useMemo(() => new THREE.CylinderGeometry(0.3, 0.3, 0.035, 40), [])
+  const ring = useMemo(() => new THREE.TorusGeometry(0.26, 0.045, 10, 48).rotateX(Math.PI / 2), [])
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.38, metalness: 0.25, emissive: '#ffffff', emissiveIntensity: 0.12 }), [])
+  const realRef = useRef<THREE.InstancedMesh>(null), imaginedRef = useRef<THREE.InstancedMesh>(null)
+  useEffect(() => {
+    const m = new THREE.Matrix4(), c = new THREE.Color()
+    for (const [ref, list, y] of [[realRef, real, 0.02], [imaginedRef, imagined, 0.05]] as const) {
+      const mesh = ref.current
+      if (!mesh) continue
+      list.forEach((p, i) => {
+        m.makeTranslation(p.x, y, p.z)
+        mesh.setMatrixAt(i, m)
+        c.set(p.accent)
+        if (read.includes(p.id)) c.lerp(new THREE.Color('#F7F6F2'), 0.35) // read points soften
+        mesh.setColorAt(i, c)
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    }
+  }, [real, imagined, read])
+  useEffect(() => () => { disc.dispose(); ring.dispose(); material.dispose() }, [disc, ring, material])
+  return (
+    <>
+      {real.length > 0 && <instancedMesh ref={realRef} args={[disc, material, real.length]} receiveShadow />}
+      {imagined.length > 0 && <instancedMesh ref={imaginedRef} args={[ring, material, imagined.length]} receiveShadow />}
+    </>
+  )
+}
+
 const QA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('qa')
 /** ?qa only: measured frame metrics for automated browser validation (read before info reset). */
 function QaMetrics() {
@@ -165,6 +265,8 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
   const panel = useMuseumStore((s) => s.panel)
   const selectedArtifact = useMuseumStore((s) => s.selectedArtifact)
   const inspecting = useWorldStore((s) => s.inspecting)
+  const activeChallenge = useChallengeStore((s) => s.active)
+  const doorOpen = useChallengeStore((s) => s.doorOpen)
   const { world } = loaded
 
   const targets = useMemo<ProximityTarget[]>(() => [
@@ -173,8 +275,11 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
       return a ? [{ id: b.exhibitId, position: { x: a.x, y: 0, z: a.z } }] : []
     }),
     ...Object.entries(world.anchors).filter(([k]) => k.startsWith('CHALLENGE_ENTRANCE_'))
-      .map(([k, a]) => ({ id: `challenge:${k.replace('CHALLENGE_ENTRANCE_', '')}`, position: { x: a.x, y: 0, z: a.z } })),
-  ], [world])
+      .map(([k, a]) => ({ id: `${CHALLENGE_PREFIX}${k.replace('CHALLENGE_ENTRANCE_', '')}`, position: { x: a.x, y: 0, z: a.z } })),
+    ...(world.anchors[ANNEXES.doorPast.anchor] ? [{ id: DOOR_ID, position: { ...world.anchors[ANNEXES.doorPast.anchor], y: 0 } }] : []),
+    ...(world.anchors[ANNEXES.guide.anchor] ? [{ id: GUIDE_ID, position: { ...world.anchors[ANNEXES.guide.anchor], y: 0 } }] : []),
+    ...loaded.exploits.map((p) => ({ id: `${EXPLOIT_PREFIX}${p.id}`, position: { x: p.x, y: 0, z: p.z } })),
+  ], [world, loaded.exploits])
 
   // Framing is captured once when inspection starts (from the visitor's side of the plinth).
   const focus = useMemo(() => {
@@ -184,9 +289,17 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
 
   useEffect(() => {
     setActiveRouteGrid(loaded.grid)
+    setActiveWorld(world)
     const stop = startWorldBridge(world)
-    return () => { stop(); setActiveRouteGrid(null, loaded.grid) }
+    return () => { stop(); setActiveRouteGrid(null, loaded.grid); setActiveWorld(null) }
   }, [loaded, world])
+
+  // The door of the past is a physical gate: once unlocked, remove its collider and re-plan routes.
+  useEffect(() => {
+    if (!doorOpen) return
+    openDoorGate(world)
+    setActiveRouteGrid(buildRouteGrid(world))
+  }, [doorOpen, world])
 
   // Annual navigation from the UI is secondary accessible travel: relocate to that year's bay.
   const selectedYear = useMuseumStore((s) => s.selectedYear)
@@ -197,7 +310,10 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
   return (
     <>
       <OpenSpaceLighting world={world} />
+      <AnnexLights world={world} />
+      <ExploitMedallions points={loaded.exploits} />
       {QA && <QaMetrics />}
+      <Suspense fallback={null}><GuideFigure world={world} /></Suspense>
       <Suspense fallback={null}>
         {EXHIBIT_BINDINGS.map((b) => {
           const at = world.anchors[b.anchor]
@@ -209,7 +325,7 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
         world={world}
         avatarUrl={AVATAR.url}
         targets={targets}
-        paused={panel !== null || selectedArtifact !== null || inspecting !== null}
+        paused={panel !== null || selectedArtifact !== null || inspecting !== null || activeChallenge !== null}
         reducedMotion={reducedMotion}
         nominalWalkSpeed={AVATAR.nominalWalkSpeed}
         controller={{ walkSpeed: AVATAR.walkSpeed, runSpeed: AVATAR.briskSpeed, radius: AVATAR.radius, height: AVATAR.height, acceleration: 6, deceleration: 9, turnRate: 9 }}

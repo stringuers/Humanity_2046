@@ -7,7 +7,7 @@
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { WorldMap } from './worldContract'
+import type { EntryMode, WorldMap } from './worldContract'
 import { isWorldYear } from './worldContract'
 
 export type CameraMode = 'follow' | 'inspect'
@@ -19,6 +19,10 @@ export type WorldEvent =
   | { type: 'exhibit-discovered'; exhibitId: string }
   | { type: 'exhibit-inspected'; exhibitId: string }
   | { type: 'inspection-closed'; exhibitId: string }
+  | { type: 'exploit-read'; exploitId: string }
+  | { type: 'challenge-completed'; challengeId: string }
+  | { type: 'door-opened' }
+  | { type: 'entry-mode'; mode: EntryMode }
 
 interface WorldState {
   map: WorldMap | null
@@ -28,6 +32,13 @@ interface WorldState {
   visitedYears: number[]
   discoveredExhibits: string[]
   inspectedExhibits: string[]
+  /** Session-only: chosen entry (free exploration vs chronological journey); null until chosen. */
+  entryMode: EntryMode | null
+  /** Catalogue article open in the popout (exploit id). */
+  reading: string | null
+  readExploits: string[]
+  setEntryMode: (mode: EntryMode) => void
+  read: (exploitId: string | null) => void
   setMap: (map: WorldMap | null) => void
   inspect: (exhibitId: string) => void
   closeInspection: () => void
@@ -58,6 +69,15 @@ export const useWorldStore = create<WorldState>()(
       visitedYears: [],
       discoveredExhibits: [],
       inspectedExhibits: [],
+      entryMode: null,
+      reading: null,
+      readExploits: [],
+      setEntryMode: (mode) => { set({ entryMode: mode }); emitWorldEvent({ type: 'entry-mode', mode }) },
+      read: (exploitId) => {
+        if (exploitId === null) return set({ reading: null })
+        set((s) => ({ reading: exploitId, readExploits: s.readExploits.includes(exploitId) ? s.readExploits : [...s.readExploits, exploitId] }))
+        emitWorldEvent({ type: 'exploit-read', exploitId })
+      },
       setMap: (map) => set({ map }),
       inspect: (exhibitId) => {
         const state = get()
@@ -86,7 +106,7 @@ export const useWorldStore = create<WorldState>()(
     }),
     {
       name: 'humanity-2046-world-v1',
-      partialize: (s) => ({ visitedYears: s.visitedYears, discoveredExhibits: s.discoveredExhibits, inspectedExhibits: s.inspectedExhibits }),
+      partialize: (s) => ({ visitedYears: s.visitedYears, discoveredExhibits: s.discoveredExhibits, inspectedExhibits: s.inspectedExhibits, readExploits: s.readExploits }),
       merge: (persisted, current) => {
         const saved = persisted as Partial<WorldState> | undefined
         return {
@@ -94,6 +114,7 @@ export const useWorldStore = create<WorldState>()(
           visitedYears: Array.isArray(saved?.visitedYears) ? [...new Set(saved.visitedYears.filter(isWorldYear))].sort((a, b) => a - b) : [],
           discoveredExhibits: ids(saved?.discoveredExhibits),
           inspectedExhibits: ids(saved?.inspectedExhibits),
+          readExploits: ids(saved?.readExploits),
         }
       },
     },

@@ -8,13 +8,30 @@ import { findRoute, type RouteGrid } from './route'
 import { canStand } from '@/engine/walk/worldLayout'
 import { getArtifact } from '@/data/artifacts'
 import { useMuseumStore } from '@/store/museumStore'
-import { CHRONOLOGY, DOMAINS, EXHIBIT_BINDINGS, isYearBuilt, xOfYear } from './worldContract'
+import { ANNEXES, CHRONOLOGY, DOMAINS, ENTRY_MODES, EXHIBIT_BINDINGS, isYearBuilt, xOfYear, type EntryMode } from './worldContract'
 import { emitWorldEvent, useWorldStore } from './worldStore'
+import { enterChallenge, registerDevelopmentTestChallenge, reportChallengeResult, tryUnlockDoor, useChallengeStore, type ChallengeId } from './challenges'
+import { contentProvider } from './contentProvider'
+
+/** Proximity ids: exhibits use their content id; annexes and catalogue points are prefixed. */
+export const EXPLOIT_PREFIX = 'exploit:'
+export const CHALLENGE_PREFIX = 'challenge:'
+export const DOOR_ID = 'door:past'
+export const GUIDE_ID = 'guide'
 
 /** Single interaction entry point for keyboard (E), HUD buttons and touch. */
 export function interactWith(id: string) {
+  if (id.startsWith(EXPLOIT_PREFIX)) {
+    const exploit = contentProvider().getExploit(id.slice(EXPLOIT_PREFIX.length))
+    if (exploit) useWorldStore.getState().read(exploit.id)
+    return
+  }
+  if (id.startsWith(CHALLENGE_PREFIX)) {
+    enterChallenge(id.slice(CHALLENGE_PREFIX.length) as ChallengeId) // false (placeholder panel) when no official experience
+    return
+  }
   const binding = EXHIBIT_BINDINGS.find((b) => b.exhibitId === id)
-  if (!binding) return // challenge entrances are informational until official briefs exist
+  if (!binding) return
   const world = useWorldStore.getState()
   world.markDiscovered(id)
   world.inspect(id)
@@ -42,6 +59,22 @@ export function relocateToYear(year: number, world: WalkWorld): boolean {
   }
   const destination = candidates.find((p) => canStand(world, p))
   return destination ? walkingRuntimeStore.requestRelocation(destination) : false
+}
+
+/** Entry choice: free exploration (D2, 2026 path) or the chronological journey (earliest built year). */
+export function startEntry(mode: EntryMode, world: WalkWorld): boolean {
+  useWorldStore.getState().setEntryMode(mode)
+  const a = world.anchors[ENTRY_MODES[mode].anchor]
+  return !!a && canStand(world, a) && walkingRuntimeStore.requestRelocation(a)
+}
+
+/** Door gate: the locked door is a real collider; opening removes it from the live collision lists (one-way per session). */
+export function openDoorGate(world: WalkWorld) {
+  const id = ANNEXES.doorPast.gate
+  for (const list of [world.obstacles, world.cameraObstacles] as unknown as { id: string }[][]) {
+    const i = list.findIndex((o) => o.id === id)
+    if (i >= 0) list.splice(i, 1)
+  }
 }
 
 /** Subscribes to the runtime snapshot; returns an unsubscribe function. */
@@ -86,10 +119,28 @@ export function startWorldBridge(world: WalkWorld): () => void {
       canStand: (x: number, z: number) => canStand(world, { x, z }),
       interact: (id: string) => interactWith(id),
       close: () => closeInspection(),
+      challenges: () => ({ ...useChallengeStore.getState() }),
+      unlockDoor: (code: string) => tryUnlockDoor(code),
+      entry: (mode: EntryMode) => startEntry(mode, world),
+      relocate: (x: number, z: number) => walkingRuntimeStore.requestRelocation({ x, z }),
+    }
+    // Development builds only: a stand-in Museum breach with a random per-session code, to exercise
+    // the door flow end to end. Production bundles drop this branch (import.meta.env.DEV === false).
+    if (import.meta.env.DEV) {
+      window.__WORLD_QA__.devCompleteCh1 = async () => {
+        const code = registerDevelopmentTestChallenge()
+        const verdict = await reportChallengeResult({ challengeId: 'ch1', proof: 'qa' })
+        return verdict.ok ? code : null
+      }
     }
   }
   return () => { unsubscribe(); unsubscribeMuseum() }
 }
+
+let activeWorld: WalkWorld | null = null
+/** The resident walk world (null when the open space is not mounted). */
+export const getActiveWorld = () => activeWorld
+export function setActiveWorld(world: WalkWorld | null) { activeWorld = world }
 
 let activeRouteGrid: RouteGrid | null = null
 /** Registered by the resident world; `expected` guards against clearing a newer grid. */

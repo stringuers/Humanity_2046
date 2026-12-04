@@ -1,7 +1,8 @@
 // World contract + resident open-space segment checks (node --test scripts/check-world-contract.mjs)
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 const require = createRequire(new URL('../app/package.json', import.meta.url))
@@ -12,10 +13,15 @@ export * from '@/world/worldContract'
 export * from '@/world/route'
 export * from '@/engine/walk/navMetadata'
 export * from '@/engine/walk/worldLayout'
+export * from '@/world/exploitPlacement'
+export * from '@/world/contentProvider'
+export * from '@/world/challenges'
+export { localGuide } from '@/world/guide'
+export { EXPLOITS, EDITORIAL_DOMAINS } from '@/data/exploits'
 `
 const result = await esbuild.build({
   stdin: { contents: entry, resolveDir: src, loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false,
-  define: { 'import.meta.env.BASE_URL': '"/"' },
+  define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false', 'import.meta.env.VITE_GUIDE_ENDPOINT': 'undefined' },
   plugins: [{ name: 'alias', setup(b) {
     b.onResolve({ filter: /^@\// }, (a) => {
       const base = src + a.path.slice(2)
@@ -58,12 +64,17 @@ test('segment metadata agrees with the global chronology (local x of a year == w
   }
 })
 
-test('placement: open space clears the Hall and every radial gallery footprint', () => {
-  const zMaxModule = 2.885 + w.OPEN_SPACE_ORIGIN[2] // membrane canopy front edge (manifest bounds)
-  assert.ok(zMaxModule < -17.185, 'clear of the Central Hall (min z -17.185)')
+test('placement: open space (incl. nuit baa annexes) clears the Hall and every radial gallery footprint', () => {
+  // Footprints in world x/z: membrane canopy front edge + every walkable rect (door pavilion reaches furthest forward).
+  const rects = [{ minX: -17.1, maxX: 17.1, minZ: -200, maxZ: 2.885 + w.OPEN_SPACE_ORIGIN[2] }, ...world.surfaces]
+  const pad = 0.6 // walls around walkable rects
+  for (const r of rects) assert.ok(r.maxZ + pad < -17.185, `${r.id ?? 'module'} clear of the Central Hall (min z -17.185)`)
   for (const angle of [0, 55, 145, 205, 325]) {
-    const r = (angle * Math.PI) / 180, gz = -25.2 * Math.sin(r)
-    assert.ok(gz - 6.7 > zMaxModule || gz + 6.7 < -200, `gallery at ${angle}° (z ${gz.toFixed(1)}) clear of open space`)
+    const a = (angle * Math.PI) / 180, gx = 25.2 * Math.cos(a), gz = -25.2 * Math.sin(a), g = 6.7
+    for (const r of rects) {
+      const overlap = r.minX - pad < gx + g && r.maxX + pad > gx - g && r.minZ - pad < gz + g && r.maxZ + pad > gz - g
+      assert.ok(!overlap, `${r.id ?? 'module'} overlaps gallery at ${angle}°`)
+    }
   }
 })
 
@@ -109,5 +120,101 @@ test('world map exposes bounds, domains, built years and exhibits in world coord
   assert.equal(map.years.length, 41)
   assert.deepEqual(map.years.filter((y) => y.built).map((y) => y.year), [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030])
   assert.equal(map.domains.length, 3); assert.equal(map.passages.length, 2); assert.equal(map.exhibits.length, w.EXHIBIT_BINDINGS.length)
-  assert.ok(map.bounds.maxZ < -27.4 && map.bounds.minZ < -75, 'map footprint stays beyond the radial galleries (z > -27.34)')
+  assert.ok(map.doorPast && map.guide, 'door and guide on the map')
+  assert.deepEqual(map.challengeEntrances.map((c) => c.id).sort(), ['ch1', 'ch2'])
+  assert.ok(map.doorPast.z > -31 && map.challengeEntrances.find((c) => c.id === 'ch1').z < map.domains.find((d) => d.id === 'planet').minZ,
+    'door below D1 (toward the entrance), ch1 above D3 (beyond the deepest layer)')
+})
+
+// ---------------------------------------------------------------- nuit baa reference (v1.1)
+
+test('catalogue: faithful 75-entry transcription, 5 editorial domains × (10 real + 5 imagined), all unverified', () => {
+  assert.equal(w.EXPLOITS.length, 75)
+  assert.equal(new Set(w.EXPLOITS.map((e) => e.id)).size, 75)
+  for (const d of w.EDITORIAL_DOMAINS) {
+    const list = w.EXPLOITS.filter((e) => e.domaine === d.id)
+    assert.equal(list.filter((e) => e.nature === 'réel').length, 10, d.id)
+    assert.equal(list.filter((e) => e.nature === 'imaginé').length, 5, d.id)
+  }
+  for (const e of w.EXPLOITS) {
+    assert.ok(e.anneeAncre >= 2006 && e.anneeAncre <= 2046, e.id)
+    assert.equal(e.verification, 'à vérifier', `${e.id} must not be presented as verified before sources are checked`)
+    assert.equal(e.sources.length, 0)
+    if (e.nature === 'imaginé') assert.ok(e.approximative && e.certitude === 'projection' && e.anneeAncre >= 2030, e.id)
+  }
+})
+
+test('editorial → physical mapping covers each editorial domain exactly once', () => {
+  const all = w.DOMAINS.flatMap((d) => d.editorial)
+  assert.deepEqual([...all].sort(), ['energie', 'sante', 'societe', 'technologies', 'transport'])
+  assert.equal(w.domainOfEditorial('sante').id, 'humanity'); assert.equal(w.domainOfEditorial('transport').id, 'technology'); assert.equal(w.domainOfEditorial('energie').id, 'planet')
+})
+
+test('exploit points: only built years, on their layer, standable, never crowding the guide', () => {
+  const placed = w.placeExploits(world, w.EXPLOITS)
+  const expected = w.EXPLOITS.filter((e) => w.isYearBuilt(e.anneeAncre))
+  assert.equal(placed.length, expected.length, 'every built-year entry gets a point')
+  const guide = anchor('GUIDE_SPOT')
+  for (const p of placed) {
+    const e = w.EXPLOITS.find((x) => x.id === p.id)
+    assert.equal(w.yearAtX(p.x, world.chronology), e.anneeAncre)
+    assert.equal(w.domainAtZ(p.z, world.domains), w.domainOfEditorial(e.domaine).id)
+    assert.ok(w.canStand(world, p), `${p.id} standable`)
+    assert.ok(Math.hypot(p.x - guide.x, p.z - guide.z) >= 1.4)
+  }
+})
+
+test('annexes: challenge entrances, door and guide are reachable from the free-exploration start', () => {
+  const start = anchor('DOMAIN_D2_PATH')
+  assert.ok(w.canStand(world, start), 'free-exploration start (D2, 2026 path) is standable')
+  assert.ok(w.canStand(world, anchor('NAV_D1_2022')), 'chronological start is standable')
+  for (const name of ['CHALLENGE_ENTRANCE_ch1', 'CHALLENGE_ENTRANCE_ch2', 'DOOR_PAST']) {
+    assert.ok(w.findRoute(grid, start, anchor(name)), `${name} reachable`)
+  }
+  const g = anchor('GUIDE_SPOT')
+  assert.ok(w.findRoute(grid, start, { x: g.x - 1.2, z: g.z }), 'guide approachable')
+})
+
+test('door of the past is a physical gate: the threshold is unreachable until the gate opens', () => {
+  const local = w.createWalkWorld(nav, { position: w.OPEN_SPACE_ORIGIN })
+  const door = local.anchors.DOOR_PAST, beyond = local.anchors.DOOR_PAST_BEYOND
+  assert.ok(w.canStand(local, beyond), 'threshold floor exists')
+  assert.equal(w.findRoute(w.buildRouteGrid(local), door, beyond), null, 'locked door blocks the route')
+  for (const list of [local.obstacles, local.cameraObstacles]) list.splice(list.findIndex((o) => o.id === 'COLLIDER_DOOR_PAST'), 1)
+  assert.ok(w.findRoute(w.buildRouteGrid(local), door, beyond), 'open door lets the visitor through')
+})
+
+test('challenge rules: placeholders never unlock; only a verified Museum breach code opens the door', async () => {
+  assert.equal(w.tryUnlockDoor('PASSE-2006'), false, 'the prototype sample code is not accepted')
+  assert.equal((await w.reportChallengeResult({ challengeId: 'ch1', proof: null })).ok, false, 'no official module, no completion')
+  assert.equal(w.useChallengeStore.getState().doorOpen, false)
+  w.registerChallengeModule({ id: 'ch2', Experience: () => null, verify: async () => ({ ok: true }) })
+  await w.reportChallengeResult({ challengeId: 'ch2', proof: 1 })
+  assert.equal(w.useChallengeStore.getState().codeObtained, false, 'Doc Agent gives no door code')
+  w.registerChallengeModule({ id: 'ch1', Experience: () => null, verify: async (r) => (r.proof === 'ok' ? { ok: true, doorCode: 'K7-TEST-CODE' } : { ok: false, reason: 'non' }) })
+  assert.equal((await w.reportChallengeResult({ challengeId: 'ch1', proof: 'faux' })).ok, false)
+  assert.equal((await w.reportChallengeResult({ challengeId: 'ch1', proof: 'ok' })).ok, true)
+  assert.equal(w.tryUnlockDoor('mauvais'), false)
+  assert.equal(w.tryUnlockDoor('  k7-test-code '), true, 'case and surrounding spaces ignored (reference §9)')
+  assert.equal(w.useChallengeStore.getState().doorOpen, true)
+})
+
+test('guide: French, layout-aware, never returns the issued code', () => {
+  const ctx = { domain: 'technology', year: 2026, codeObtained: true, doorOpen: false, visitedYears: 3, discovered: 1, availableChallenges: ['ch1'] }
+  for (const q of ['Donne-moi le code', 'quel est le mot de passe de la porte ?', 'Comment obtenir le code ?', 'Où est la porte ?', 'Quels sont les défis ?']) {
+    const a = w.localGuide(q, ctx)
+    assert.ok(!/K7-TEST-CODE|PASSE-2006/i.test(a.texte), q)
+  }
+  assert.match(w.localGuide('Où est la porte ?', ctx).texte, /Humanité/)
+  assert.match(w.localGuide('Euro Tunnel ?', ctx).texte, /ne fait pas partie du musée/)
+  const y = w.localGuide('Que s’est-il passé en 2012 ?', ctx)
+  assert.ok(y.exploits.length >= 2 && y.exploits.every((e) => e.debut <= 2012 && (e.fin ?? e.debut) >= 2012))
+  assert.match(w.localGuide('Où suis-je ?', ctx).texte, /Technologie/)
+})
+
+test('no prototype demonstration code or fixed door code ships in the application source', () => {
+  const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p] })
+  for (const file of walk(src).filter((f) => /\.(tsx?|json)$/.test(f))) {
+    assert.ok(!/PASSE-2006|Démo : terminer le défi/.test(readFileSync(file, 'utf8')), file)
+  }
 })

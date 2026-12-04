@@ -13,8 +13,11 @@
  */
 import type { NavigationMetadata } from '@/engine/walk/navMetadata'
 import type { GalleryId } from '@/types/content'
+import type { EditorialDomainId } from '@/data/exploits'
+import { spatialExhibits } from '@/content/spatial'
 
-export const WORLD_CONTRACT_VERSION = '1.0.0'
+/** 1.1.0: nuit baa reference — French names, editorial mapping, annexes (door, ch1, guide), entry modes. */
+export const WORLD_CONTRACT_VERSION = '1.1.0'
 
 export const CHRONOLOGY = Object.freeze({
   firstYear: 2006,
@@ -56,16 +59,22 @@ export type DomainId = 'humanity' | 'technology' | 'planet'
 export interface DomainDefinition {
   id: DomainId
   title: string
+  /** Interface language is French (nuit baa reference, principle 8). */
+  titleFr: string
+  /** Editorial domains of « Les grands exploits » shown in this physical layer (ADR-029). */
+  editorial: readonly EditorialDomainId[]
   /** Asset band identifier in segment nav metadata. */
   band: 'D1' | 'D2' | 'D3'
   themes: readonly GalleryId[]
   accent: string
 }
 export const DOMAINS: readonly DomainDefinition[] = Object.freeze([
-  { id: 'humanity', title: 'Humanity', band: 'D1', themes: ['health', 'education', 'cooperation', 'culture'], accent: '#D9A86C' },
-  { id: 'technology', title: 'Technology', band: 'D2', themes: ['ai', 'space', 'cities'], accent: '#8FB3C9' },
-  { id: 'planet', title: 'Planet', band: 'D3', themes: ['water-food', 'climate', 'energy-materials'], accent: '#8EAE91' },
+  // Accents follow the graphic charter: each layer takes the palette of one of its editorial domains.
+  { id: 'humanity', title: 'Humanity', titleFr: 'Humanité', band: 'D1', themes: ['health', 'education', 'cooperation', 'culture'], editorial: ['sante', 'societe'], accent: '#B84A5E' },
+  { id: 'technology', title: 'Technology', titleFr: 'Technologie', band: 'D2', themes: ['ai', 'space', 'cities'], editorial: ['technologies', 'transport'], accent: '#2F5D8C' },
+  { id: 'planet', title: 'Planet', titleFr: 'Planète', band: 'D3', themes: ['water-food', 'climate', 'energy-materials'], editorial: ['energie'], accent: '#C47A12' },
 ])
+export const domainOfEditorial = (id: EditorialDomainId) => DOMAINS.find((d) => d.editorial.includes(id))!
 export const domainById = (id: string | null) => DOMAINS.find((d) => d.id === id) ?? null
 export const domainOfTheme = (theme: GalleryId) => DOMAINS.find((d) => d.themes.includes(theme)) ?? null
 
@@ -124,16 +133,33 @@ export interface ExhibitBinding {
   /** Uniform display scale for the plinth (maquettes are authored at physical scale). */
   displayScale?: number
 }
-export const EXHIBIT_BINDINGS: readonly ExhibitBinding[] = Object.freeze([
-  {
-    exhibitId: 'fusion-ignition', source: 'curated', year: 2022, domain: 'planet', anchor: 'EXHIBIT_D3_2022',
-    model: `${import.meta.env.BASE_URL}models/exhibits/fusion-ignition.glb`, displayScale: 1,
-  },
-  {
-    exhibitId: 'golden-eye', source: 'legacy', year: 2022, domain: 'technology', anchor: 'EXHIBIT_D2_2022',
-    legacyNode: 'HOTSPOT_ARTIFACT_2022', displayScale: 0.55,
-  },
-])
+const WALK_DOMAIN: Record<string, DomainId> = { HUMANITY: 'humanity', TECHNOLOGY: 'technology', PLANET: 'planet' }
+/** Derived from Kimi's placements (content/spatial.ts): every exhibit with a real plinth anchor. */
+export const EXHIBIT_BINDINGS: readonly ExhibitBinding[] = Object.freeze(
+  spatialExhibits.flatMap((s): ExhibitBinding[] => {
+    const p = s.placement
+    if (!p.placementAnchor || !/^EXHIBIT_D[123]_\d{4}$/.test(p.placementAnchor) || !WALK_DOMAIN[p.domain]) return []
+    return [{ exhibitId: s.exhibitId, source: 'curated', year: p.year, domain: WALK_DOMAIN[p.domain], anchor: p.placementAnchor,
+      model: `${import.meta.env.BASE_URL}models/exhibits/${s.exhibitId}.glb`, displayScale: 1 }]
+  }),
+)
+
+/** Annexes outside the domain layers (nuit baa: challenges above D3, door of the past below D1, guide in D2). */
+export const ANNEXES = Object.freeze({
+  doorPast: { anchor: 'DOOR_PAST', link: 'DOOR_PAST_LINK', beyond: 'DOOR_PAST_BEYOND', gate: 'COLLIDER_DOOR_PAST',
+    leaves: ['DOOR_PAST_LEAF_L', 'DOOR_PAST_LEAF_R'] as const },
+  guide: { anchor: 'GUIDE_SPOT', proximity: 2.6 },
+})
+
+/**
+ * Entry modes, pending final product approval (ADR-030): the approved journey starts in 2006, the
+ * nuit baa prototype starts free in D2 on the 2026 path. Both are offered; free exploration is default.
+ */
+export type EntryMode = 'libre' | 'chronologique'
+export const ENTRY_MODES = Object.freeze({
+  libre: { anchor: 'DOMAIN_D2_PATH', label: 'Exploration libre', detail: 'Départ en 2026, sur le chemin, domaine Technologie.' },
+  chronologique: { anchor: 'NAV_D1_2022', label: 'Parcours chronologique', detail: 'Depuis 2006, année par année. Les travées 2006–2021 sont en construction : le parcours commence aujourd’hui à 2022.' },
+})
 
 /** Approved band ids → approved domains, without trusting proposed names in exported metadata. */
 export function withApprovedDomains(nav: NavigationMetadata): NavigationMetadata {
@@ -158,6 +184,11 @@ export interface WorldMap {
   exhibits: { exhibitId: string; source: ExhibitSource; year: number; domain: DomainId; x: number; z: number }[]
   challengeEntrances: { id: string; x: number; z: number }[]
   installation2026: { x: number; z: number } | null
+  /** Door of the past (tile position) and the point where its link leaves the museum. */
+  doorPast: { x: number; z: number; linkZ: number } | null
+  guide: { x: number; z: number } | null
+  /** Catalogue points placed in built years (see exploitPlacement). */
+  exploits: { id: string; x: number; z: number; nature: 'réel' | 'imaginé'; accent: string; domain: DomainId }[]
 }
 
 export function buildWorldMap(nav: NavigationMetadata, passages: { id: string; year: number; x: number; z: [number, number] }[] = []): WorldMap {
@@ -178,7 +209,7 @@ export function buildWorldMap(nav: NavigationMetadata, passages: { id: string; y
     walkable, obstacles,
     domains: withApprovedDomains(nav).domains.flatMap((d) => {
       const def = domainById(d.id)
-      return def ? [{ id: def.id, title: def.title, accent: def.accent, minZ: d.z[0] + oz, maxZ: d.z[1] + oz }] : []
+      return def ? [{ id: def.id, title: def.titleFr, accent: def.accent, minZ: d.z[0] + oz, maxZ: d.z[1] + oz }] : []
     }),
     years: ANNUAL_MARKERS.map((m) => ({ year: m.year, x: m.x, era: m.era, built: isYearBuilt(m.year) })),
     passages: passages.map((p) => ({ id: p.id, year: p.year, x: p.x + ox, minZ: p.z[0] + oz, maxZ: p.z[1] + oz })),
@@ -188,12 +219,16 @@ export function buildWorldMap(nav: NavigationMetadata, passages: { id: string; y
     }),
     challengeEntrances: Object.keys(nav.anchors).filter((k) => k.startsWith('CHALLENGE_ENTRANCE_')).map((k) => ({ id: k.replace('CHALLENGE_ENTRANCE_', ''), ...anchor(k)! })),
     installation2026: anchor('INSTALLATION_2026'),
+    doorPast: anchor('DOOR_PAST') ? { ...anchor('DOOR_PAST')!, linkZ: anchor('DOOR_PAST_LINK')?.z ?? anchor('DOOR_PAST')!.z } : null,
+    guide: anchor('GUIDE_SPOT'),
+    exploits: [],
   }
 }
 
 /** Performance budgets for contributed assets (Kimi artifacts, segment modules). */
 export const ASSET_BUDGETS = Object.freeze({
   artifact: { maxTriangles: 25_000, maxBytes: 600_000, maxTextureSize: 1024, format: 'glTF 2.0 binary (.glb), Y-up, metres, origin at base centre' },
-  segment: { maxTriangles: 160_000, maxBytes: 6_000_000, maxDrawPrimitives: 24 },
+  // 28 primitives since segment 1.1.0 (annex leaves, copper/amber challenge family, ink door).
+  segment: { maxTriangles: 160_000, maxBytes: 6_000_000, maxDrawPrimitives: 28 },
   frame: { targetFps: 60, maxDrawCalls: 120 },
 })
