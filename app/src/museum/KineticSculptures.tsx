@@ -157,8 +157,8 @@ export function TimelineSculpture() {
           {/* Inline override: .hotspot enables pointer events, which would steal hover from the canvas. */}
           <div className="hotspot" role="status" style={{ pointerEvents: 'none' }}>
             {hoveredMarker.year} <span>{ZONE_STYLE[hoveredMarker.zone].label} · {hoveredMarker.artifactIds.length
-              ? `${hoveredMarker.artifactIds.length} exhibit${hoveredMarker.artifactIds.length > 1 ? 's' : ''}`
-              : 'No exhibit recorded'}</span>
+              ? `${hoveredMarker.artifactIds.length} exposition${hoveredMarker.artifactIds.length > 1 ? 's' : ''}`
+              : 'Aucune exposition enregistrée'}</span>
           </div>
         </Html>
       )}
@@ -166,7 +166,7 @@ export function TimelineSculpture() {
       <Html position={[0, 0.95, 4.75]} center distanceFactor={10} zIndexRange={[15, 0]}>
         <button className="hotspot hotspot--timeline" onClick={() => openPanel('timeline')}>
           <span className="hotspot__pulse" />
-          Living timeline <span>2006—2046</span>
+          Chronologie vivante <span>2006—2046</span>
         </button>
       </Html>
     </group>

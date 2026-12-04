@@ -110,10 +110,15 @@ function fixedStep(state: PlayerState, input: MoveInput, world: WalkWorld, confi
   const distance = Math.hypot(actualX, actualZ)
   state.speed = distance / dt
   state.distanceTravelled += distance
-  if (distance > 1e-6) {
+  if (distance > 0.0015) {
     const wantedYaw = Math.atan2(actualX, actualZ)
-    state.facingYaw += shortestAngle(state.facingYaw, wantedYaw) * (1 - Math.exp(-config.turnRate * dt))
-    state.facingYaw = Math.atan2(Math.sin(state.facingYaw), Math.cos(state.facingYaw))
+    const deltaYaw = shortestAngle(state.facingYaw, wantedYaw)
+    // Ease toward the travel direction. The cap stays inside a human turning rate
+    // so the body does not snap, and close enough that the forward walk does not strafe.
+    const eased = deltaYaw * (1 - Math.exp(-config.turnRate * dt))
+    const maxStep = 5.2 * dt
+    const step = Math.abs(eased) > maxStep ? Math.sign(deltaYaw) * maxStep : eased
+    state.facingYaw = Math.atan2(Math.sin(state.facingYaw + step), Math.cos(state.facingYaw + step))
   }
   state.y = world.floorY // Flat-floor contract; slopes require a different grounding system.
   state.grounded = canStand(world, state, config.radius, config.height)

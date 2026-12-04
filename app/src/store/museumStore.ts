@@ -27,6 +27,7 @@ interface MuseumState {
   mode2d: boolean
   sound: boolean
   sceneReady: boolean
+  webglFailed: boolean
   travel: (room: RoomId) => void
   openArtifact: (id: string) => void
   closeArtifact: () => void
@@ -41,6 +42,7 @@ interface MuseumState {
   selectYear: (year: number) => void
   toggleSound: () => void
   setSceneReady: (ready: boolean) => void
+  markWebglFailed: () => void
   resetProgress: () => void
 }
 
@@ -61,6 +63,7 @@ export const useMuseumStore = create<MuseumState>()(
       mode2d: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mode') === '2d',
       sound: false,
       sceneReady: false,
+      webglFailed: false,
       travel: (room) => {
         if (!isRoom(room)) return
         set((state) => ({
@@ -122,6 +125,7 @@ export const useMuseumStore = create<MuseumState>()(
       },
       toggleSound: () => set((state) => ({ sound: !state.sound })),
       setSceneReady: (sceneReady) => set({ sceneReady }),
+      markWebglFailed: () => set({ webglFailed: true, mode2d: true, sceneReady: false, panel: null, selectedArtifact: null }),
       resetProgress: () =>
         set({
           room: 'hall',
@@ -149,6 +153,8 @@ export const useMuseumStore = create<MuseumState>()(
           entered: typeof saved?.entered === 'boolean' ? saved.entered : current.entered,
           reducedMotion: typeof saved?.reducedMotion === 'boolean' ? saved.reducedMotion : current.reducedMotion,
           mode2d: current.mode2d || saved?.mode2d === true,
+          // A returning visitor resumes in the walkable museum. The hall is no longer the default doorway.
+          room: saved?.entered === true && !(current.mode2d || saved?.mode2d === true) ? 'collection' : current.room,
         }
       },
       partialize: (state) => ({

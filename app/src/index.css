@@ -97,6 +97,7 @@
 .museum-poster__oculus { position: absolute; width: 60vmin; height: 60vmin; left: 50%; top: -32vmin; transform: translateX(-50%); border: 3vmin solid #c4a46c; border-radius: 50%; box-shadow: 0 0 0 45vmin rgba(244, 239, 228, 0.3); }
 .museum-poster__dais { position: absolute; left: 50%; bottom: 10%; width: 34vmin; height: 12vmin; transform: translateX(-50%); border-radius: 50%; background: #173d2e; border: 2px solid #c4a46c; }
 .webgl-fallback { position: absolute; inset: 0; display: grid; place-content: center; padding: 32px; background: var(--ivory-50); text-align: center; }
+.webgl-notice { margin: 0; padding: 14px 22px; background: #173d2e; color: #f4efe4; font: 500 15px/1.45 Manrope, sans-serif; }
 .webgl-fallback h2 { font: 600 42px/1.05 'Cormorant Garamond', serif; margin: 0 0 16px; }
 .webgl-fallback p { max-width: 52ch; margin: 0 auto 24px; color: var(--ink-muted); }
 

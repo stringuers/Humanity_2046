@@ -24,7 +24,7 @@ import { placeExploits, type PlacedExploit } from './exploitPlacement'
 import { useChallengeStore } from './challenges'
 import {
   CHALLENGE_PREFIX, DOOR_ID, EXPLOIT_PREFIX, GUIDE_ID, interactWith, openDoorGate, relocateToYear, requestRouteTo,
-  setActiveRouteGrid, setActiveWorld, startWorldBridge,
+  setActiveRouteGrid, setActiveWorld, startEntry, startWorldBridge,
 } from './worldRuntime'
 
 const segment = SEGMENTS.find((s) => s.status === 'built' && s.model && s.nav)!
@@ -64,6 +64,7 @@ function loadWorld(): Promise<LoadedWorld> {
 
 function OpenSpaceArchitecture() {
   const { scene } = useGLTF(segment.model!)
+  const gl = useThree((state) => state.gl)
   const doorOpen = useChallengeStore((s) => s.doorOpen)
   const leaves = useMemo(() => ANNEXES.doorPast.leaves.map((n) => scene.getObjectByName(n) ?? null), [scene])
   // Hinged leaves swing into the threshold (+Z) once the door is unlocked; damped, frame-rate independent.
@@ -76,6 +77,7 @@ function OpenSpaceArchitecture() {
     })
   })
   useEffect(() => {
+    const anisotropy = gl.capabilities.getMaxAnisotropy()
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       const name = object.name + ' ' + (object.parent?.name ?? '')
@@ -83,8 +85,24 @@ function OpenSpaceArchitecture() {
       const isLight = /Skylight|VEIL|Diffuser/i.test(name)
       object.receiveShadow = !isLight
       object.castShadow = !isFloor && !isLight
+      const materials = Array.isArray(object.material) ? object.material : [object.material]
+      for (const material of materials) {
+        if (!(material instanceof THREE.MeshStandardMaterial)) continue
+        if (material.map) material.map.anisotropy = anisotropy
+        if (object.userData.humanityTuned) continue
+        if (isFloor) {
+          material.color.multiplyScalar(0.62)
+          material.roughness = Math.min(material.roughness, 0.22)
+          material.metalness = Math.max(material.metalness, 0.18)
+          material.envMapIntensity = 1.45
+        } else if (!isLight) {
+          material.roughness = Math.max(material.roughness, 0.78)
+          material.envMapIntensity = 0.35
+        }
+      }
+      object.userData.humanityTuned = true
     })
-  }, [scene])
+  }, [scene, gl])
   return <primitive object={scene} position={OPEN_SPACE_ORIGIN as [number, number, number]} dispose={null} />
 }
 
@@ -101,13 +119,13 @@ function OpenSpaceLighting({ world }: { world: WalkWorld }) {
     <>
       <primitive object={target} />
       <directionalLight
-        position={sun.toArray()} target={target} intensity={3.1} color="#FFF0D6" castShadow
+        position={sun.toArray()} target={target} intensity={1.85} color="#FFF1D8" castShadow
         shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03}
         shadow-camera-left={-half} shadow-camera-right={half} shadow-camera-top={half} shadow-camera-bottom={-half}
         shadow-camera-near={1} shadow-camera-far={110}
       />
-      <hemisphereLight args={['#FBF4E6', '#5B5446', 1.05]} />
-      <ambientLight intensity={0.18} />
+      <hemisphereLight args={['#F4E6C8', '#3E3A34', 0.42]} />
+      <ambientLight intensity={0.06} />
     </>
   )
 }
@@ -291,6 +309,8 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
     setActiveRouteGrid(loaded.grid)
     setActiveWorld(world)
     const stop = startWorldBridge(world)
+    const mode = useWorldStore.getState().entryMode
+    if (mode) startEntry(mode, world)
     return () => { stop(); setActiveRouteGrid(null, loaded.grid); setActiveWorld(null) }
   }, [loaded, world])
 
@@ -328,8 +348,8 @@ function WalkingWorld({ loaded }: { loaded: LoadedWorld }) {
         paused={panel !== null || selectedArtifact !== null || inspecting !== null || activeChallenge !== null}
         reducedMotion={reducedMotion}
         nominalWalkSpeed={AVATAR.nominalWalkSpeed}
-        controller={{ walkSpeed: AVATAR.walkSpeed, runSpeed: AVATAR.briskSpeed, radius: AVATAR.radius, height: AVATAR.height, acceleration: 6, deceleration: 9, turnRate: 9 }}
-        cameraDistance={4.2}
+        controller={{ walkSpeed: AVATAR.walkSpeed, runSpeed: AVATAR.briskSpeed, radius: AVATAR.radius, height: AVATAR.height, acceleration: 3.2, deceleration: 4.6, turnRate: 6 }}
+        cameraDistance={5.4}
         initialPitch={0.22}
         focus={focus}
         onFloorTap={(point) => { requestRouteTo(point) }}

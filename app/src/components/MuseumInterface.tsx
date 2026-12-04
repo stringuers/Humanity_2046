@@ -22,6 +22,8 @@ import { artifacts } from '@/data/artifacts'
 import { galleryRooms, roomById } from '@/data/rooms'
 import { useEffectiveReducedMotion } from '@/hooks/useReducedMotion'
 import { useMemoryProgress, useMuseumStore } from '@/store/museumStore'
+import { useWorldStore } from '@/world/worldStore'
+import type { EntryMode } from '@/world/worldContract'
 import { ArtifactNotice, ForumReflectionModal, MuseumPanels } from './MuseumPanels'
 import { AnnualSelection } from './AnnualArchive'
 import { VisitorEmblemMark } from './EvidenceBadge'
@@ -46,10 +48,11 @@ function MuseumHeader() {
   const room = roomById(roomId)
 
   const chronologicalReadout = selectedYear !== null ? String(selectedYear) : '2006–2046'
+  if (entered && roomId === 'collection') return null
 
   return (
     <header className={`museum-header museum-header--minimal ${entered ? 'is-entered' : 'is-prelude'}`}>
-      <button type="button" className="brand brand--minimal" onClick={() => travel('hall')} aria-label="Return to the Central Hall">
+        <button type="button" className="brand brand--minimal" onClick={() => travel('hall')} aria-label="Retourner au hall">
         <span className="brand__mark" aria-hidden="true">
           <i />
           <i />
@@ -60,7 +63,7 @@ function MuseumHeader() {
             HUMANITY <em>2046</em>
           </strong>
           <small>
-            {ready ? room.shortTitle : 'Preparing space'}
+            {ready ? (room.id === 'collection' ? 'Open Space' : room.id === 'hall' ? 'Hall' : room.shortTitle) : 'Ouverture de l’espace'}
             <span className="brand__chrono"> · {chronologicalReadout}</span>
             {profile.name ? ` · ${profile.name}` : ''}
           </small>
@@ -76,35 +79,35 @@ function MuseumHeader() {
         type="button"
         className="integrity-pill integrity-pill--minimal"
         onClick={() => openPanel('timeline')}
-        aria-label={`Memory integrity ${percent} percent; open 2006 to 2046 timeline`}
+        aria-label={`Mémoire retrouvée ${percent} pour cent ; ouvrir la chronologie 2006 à 2046`}
       >
         <span className="integrity-pill__ring" style={{ '--progress': `${percent * 3.6}deg` } as React.CSSProperties}>
           <i>{percent}</i>
         </span>
         <span className="integrity-pill__copy">
-          <strong>Memory</strong>
+          <strong>Mémoire</strong>
           <small>{chronologicalReadout}</small>
         </span>
       </button>
 
-      <nav className="museum-tools museum-tools--minimal" aria-label="Museum tools">
+      <nav className="museum-tools museum-tools--minimal" aria-label="Outils du musée">
         <button
           type="button"
           className={panel === 'map' ? 'is-active' : ''}
           onClick={() => openPanel('map')}
-          aria-label="Map"
+          aria-label="Carte"
         >
           <Map size={17} aria-hidden="true" />
-          <span>Map</span>
+          <span>Carte</span>
         </button>
         <button
           type="button"
           className={panel === 'timeline' ? 'is-active' : ''}
           onClick={() => openPanel('timeline')}
-          aria-label="Timeline"
+          aria-label="Chronologie"
         >
           <CalendarRange size={17} aria-hidden="true" />
-          <span>Timeline</span>
+          <span>Années</span>
         </button>
         <button
           type="button"
@@ -119,30 +122,30 @@ function MuseumHeader() {
           type="button"
           className={guided ? 'is-active' : ''}
           onClick={toggleGuided}
-          aria-label="Guide"
+          aria-label="Parcours guidé"
           aria-pressed={guided}
         >
           <Compass size={17} aria-hidden="true" />
-          <span>Guide</span>
+          <span>Guidé</span>
         </button>
         <button
           type="button"
           className={sound ? 'is-active' : ''}
           onClick={toggleSound}
           aria-pressed={sound}
-          aria-label={sound ? 'Mute ambient sound' : 'Enable ambient sound'}
+          aria-label={sound ? 'Couper le son d’ambiance' : 'Activer le son d’ambiance'}
         >
           {sound ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
-          <span>Sound</span>
+          <span>Son</span>
         </button>
         <button
           type="button"
           className={panel === 'settings' ? 'is-active' : ''}
           onClick={() => openPanel('settings')}
-          aria-label="Visit preferences"
+          aria-label="Préférences de visite"
         >
           <Settings2 size={17} aria-hidden="true" />
-          <span>Access</span>
+          <span>Accès</span>
         </button>
       </nav>
     </header>
@@ -157,9 +160,13 @@ function Welcome({
   onBeginFlythrough: (after?: () => void) => void
 }) {
   const entered = useMuseumStore((state) => state.entered)
-  const openPanel = useMuseumStore((state) => state.openPanel)
   const travel = useMuseumStore((state) => state.travel)
   const setMode2d = useMuseumStore((state) => state.setMode2d)
+  const beginVisit = (mode: EntryMode) => {
+    useWorldStore.getState().setEntryMode(mode)
+    travel('collection')
+    onBeginFlythrough()
+  }
   const reducedMotion = useMuseumStore((state) => state.reducedMotion)
   const toggleReducedMotion = useMuseumStore((state) => state.toggleReducedMotion)
   const { profile, setName, setEmblem } = useVisitorProfile()
@@ -193,7 +200,7 @@ function Welcome({
         <div className="welcome-card__eyebrow">
           <span className="welcome-card__span">2006 — 2046</span>
           <span className="welcome-card__rule" aria-hidden="true" />
-          <span className="welcome-card__kicker">The Living Museum of Humanity’s Achievements</span>
+          <span className="welcome-card__kicker">Musée de l’Humanité</span>
         </div>
 
         <h1 id="welcome-title" className="clip-reveal clip-reveal--hero">
@@ -201,31 +208,31 @@ function Welcome({
         </h1>
 
         <p className="welcome-card__story">
-          You have returned from 2046 — and your memories are beginning to fade. Move across the threshold to part the
-          veil: twenty-one documented years, ten in the making, and ten imagined.
+          Quarante ans d’ingéniosité humaine. Explorez les grandes avancées de l’humanité, de 2006 à 2046.
+          Le passé est documenté. L’avenir reste un scénario. Marchez pour reconstruire la mémoire collective.
         </p>
 
         <div className="welcome-card__actions">
           <button
             type="button"
             className="button button--gold"
-            onClick={() => onBeginFlythrough(() => travel('collection'))}
+            onClick={() => beginVisit('libre')}
           >
-            Enter the museum <ArrowRight size={17} />
+            Entrer dans le musée <ArrowRight size={17} />
           </button>
           <button
             type="button"
             className="button button--outline-light"
-            onClick={() => onBeginFlythrough(() => openPanel('timeline'))}
+            onClick={() => beginVisit('chronologique')}
           >
-            <CalendarRange size={16} aria-hidden="true" /> Explore the timeline
+            <CalendarRange size={16} aria-hidden="true" /> Parcours chronologique
           </button>
         </div>
 
         <div className="welcome-card__alt">
           <button type="button" className="welcome-2d-btn" onClick={() => setMode2d(true)}>
-            <span>Accessible 2D mode</span>
-            <small>Every exhibit, every source — without WebGL</small>
+            <span>Mode accessible</span>
+            <small>Les mêmes années, sources et défis, sans WebGL</small>
             <ArrowRight size={15} aria-hidden="true" />
           </button>
         </div>
@@ -240,8 +247,8 @@ function Welcome({
             <UserRound size={14} aria-hidden="true" />
             <span>
               {profile.name
-                ? `Visitor pass: ${profile.name}`
-                : 'Personalize your visit (optional)'}
+                ? `Laissez-passer : ${profile.name}`
+                : 'Personnaliser la visite (facultatif)'}
             </span>
             {showPersonalize ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
@@ -252,23 +259,23 @@ function Welcome({
             onClick={() => setVeilCleared((v) => !v)}
           >
             <Eye size={14} aria-hidden="true" />
-            <span>{veilCleared ? 'Restore veil' : 'Clear veil'}</span>
+            <span>{veilCleared ? 'Rétablir le voile' : 'Écarter le voile'}</span>
           </button>
         </div>
 
         {showPersonalize && (
           <div className="welcome-personalize__body">
             <label className="visitor-field visitor-field--dark">
-              <span>Display name (stored locally only)</span>
+              <span>Nom affiché (enregistré uniquement sur cet appareil)</span>
               <input
                 type="text"
                 value={profile.name}
                 maxLength={32}
-                placeholder="Optional name…"
+                placeholder="Nom facultatif…"
                 onChange={(event) => setName(event.target.value)}
               />
             </label>
-            <div className="emblem-picker emblem-picker--dark" role="group" aria-label="Optional visitor emblem">
+            <div className="emblem-picker emblem-picker--dark" role="group" aria-label="Emblème facultatif">
               {VISITOR_EMBLEMS.map((item) => (
                 <button
                   key={item.id}
@@ -289,14 +296,14 @@ function Welcome({
               className="welcome-motion-toggle"
               onClick={toggleReducedMotion}
             >
-              <span>Reduced motion</span>
+              <span>Moins de mouvement</span>
               <strong>{reducedMotion ? 'On' : 'Off'}</strong>
             </button>
           </div>
         )}
 
         <span className="welcome-card__hint">
-          No account required. Sweep cursor to reveal the hall, or navigate by keyboard and touch.
+          Aucun compte. Exploration libre : départ en 2026. Parcours chronologique : depuis la première année construite. Balayez l’écran pour écarter le voile.
         </span>
       </section>
     </div>
@@ -385,17 +392,17 @@ function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: ()
     <section
       className={`room-intro room-intro--cinematic ${showAnnualSelection ? 'is-annual' : ''}`}
       key={room.id}
-      aria-label={`Current location: ${room.title}`}
+      aria-label={`Lieu actuel : ${room.id === 'hall' ? 'le hall' : room.id === 'collection' ? 'l’Open Space' : room.title}`}
     >
       <div className="room-intro__top">
         <span className="room-intro__kicker">
           {isGallery
-            ? 'Challenge prelude'
+            ? 'Prélude de défi'
             : room.id === 'forum'
-              ? 'The shared conclusion'
+              ? 'La conclusion partagée'
               : room.id === 'collection'
-                ? 'Chronological archive · 2006–2046'
-                : 'The Memory of Tomorrow'}
+                ? 'Archive chronologique · 2006–2046'
+                : 'Musée de l’Humanité'}
         </span>
         {!showAnnualSelection && (
           <button
@@ -405,12 +412,12 @@ function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: ()
             onClick={() => setExpanded((v) => !v)}
           >
             <Info size={13} aria-hidden="true" />
-            <span>{expanded ? 'Hide notes' : 'Curator note'}</span>
+            <span>{expanded ? 'Masquer la note' : 'Note du musée'}</span>
           </button>
         )}
       </div>
 
-      <h1 className="clip-reveal">{showAnnualSelection ? 'The annual archive' : room.title}</h1>
+      <h1 className="clip-reveal">{showAnnualSelection ? 'L’archive annuelle' : room.id === 'hall' ? 'Le hall' : room.id === 'collection' ? 'Open Space' : room.title}</h1>
 
       {showAnnualSelection ? (
         <AnnualSelection />
@@ -428,10 +435,10 @@ function RoomIntroduction({ onOpenForumReflection }: { onOpenForumReflection: ()
         {room.id === 'hall' && (
           <>
             <button type="button" className="button button--gold room-cta" onClick={() => travel('collection')}>
-              Enter the Open Space <ArrowRight size={16} />
+              Entrer dans l’Open Space <ArrowRight size={16} />
             </button>
             <button type="button" className="button button--outline-light" onClick={() => openPanel('timeline')}>
-              41-Year Ring <ArrowRight size={15} />
+              Anneau des 41 années <ArrowRight size={15} />
             </button>
           </>
         )}
@@ -536,10 +543,10 @@ function ReturnControl() {
   const entered = useMuseumStore((state) => state.entered)
   const selected = useMuseumStore((state) => state.selectedArtifact)
   const travel = useMuseumStore((state) => state.travel)
-  if (!entered || room === 'hall' || selected) return null
+  if (!entered || room === 'hall' || room === 'collection' || selected) return null
   return (
     <button type="button" className="return-hall" onClick={() => travel('hall')}>
-      <Home size={16} aria-hidden="true" /> Central Hall
+      <Home size={16} aria-hidden="true" /> Hall
     </button>
   )
 }
@@ -549,7 +556,7 @@ function SceneLoading() {
   if (ready) return null
   return (
     <div className="scene-loading" role="status" aria-live="polite">
-      <LoaderCircle size={14} aria-hidden="true" /> Preparing architecture
+      <LoaderCircle size={14} aria-hidden="true" /> Préparation de l’architecture
     </div>
   )
 }

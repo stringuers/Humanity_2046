@@ -48,6 +48,7 @@ export function AccessibleMuseum() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [speaking, setSpeaking] = useState(false)
 
+  const webglFailed = useMuseumStore((state) => state.webglFailed)
   const room = roomById(roomId)
   const artifact = getArtifact(selected)
   const artifactIndex = artifact ? artifacts.findIndex((item) => item.id === artifact.id) : -1
@@ -81,6 +82,11 @@ export function AccessibleMuseum() {
 
   return (
     <div className="accessible-museum">
+      {webglFailed && (
+        <p className="webgl-notice" role="alert">
+          Le musée en volume ne s’ouvre pas ici. Ce navigateur ne peut pas afficher la vue 3D. La collection, les années et les sources restent disponibles dans ce mode accessible.
+        </p>
+      )}
       <header className="accessible-header">
         <div className="accessible-header__inner">
           <button type="button" className="brand" onClick={() => travel('hall')} aria-label="Return to Central Hall">

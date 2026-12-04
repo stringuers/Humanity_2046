@@ -115,8 +115,8 @@ function RoomHotspots() {
               style={{ display: inHall ? undefined : 'none' }}>
               <button className="destination" onClick={() => travel(room.id)} tabIndex={inHall ? 0 : -1} aria-hidden={!inHall}>
                 <span className="destination__marker" style={{ backgroundColor: room.accent }} />
-                <span>{room.shortTitle}</span>
-                <small>{room.id.startsWith('gallery') ? 'Challenge gallery' : room.id === 'forum' ? 'Shared finale' : 'Main collection'}</small>
+                <span>{room.id === 'collection' ? 'Open Space' : room.id === 'forum' ? 'Forum' : room.id === 'hall' ? 'Hall' : `Défi ${room.shortTitle.slice(-2)}`}</span>
+                <small>{room.id.startsWith('gallery') ? 'Galerie de défi' : room.id === 'forum' ? 'Finale partagée' : 'Collection principale'}</small>
               </button>
             </Html>
           )

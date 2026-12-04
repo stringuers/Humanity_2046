@@ -109,11 +109,12 @@ export const isYearBuilt = (year: number) => segmentOfYear(year)?.status === 'bu
 export const AVATAR = Object.freeze({
   url: `${import.meta.env.BASE_URL}models/avatar/visitor-avatar.glb`,
   height: 1.746,
-  /** Authored stride: the in-place Walk clip covers 1.4 m per 1 s cycle. */
+  /** Authored stride: the in-place Walk clip covers 1.4 m per 1 s cycle. There is no Run clip. */
   nominalWalkSpeed: 1.4,
-  walkSpeed: 1.4,
-  /** Shift: brisk walk; the same clip plays faster so the stride stays planted. */
-  briskSpeed: 2.6,
+  /** Easy walking pace. Stays near the authored stride so the cycle is not sped into a slide. */
+  walkSpeed: 1.65,
+  /** Shift: a hurried walk. Above ~2.5 m/s the only clip stops looking like a person. */
+  briskSpeed: 2.45,
   radius: 0.3,
 })
 

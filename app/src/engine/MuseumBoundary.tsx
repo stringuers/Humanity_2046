@@ -12,7 +12,7 @@ export class MuseumBoundary extends Component<Props, State> {
   }
 
   componentDidCatch() {
-    useMuseumStore.getState().setMode2d(true)
+    useMuseumStore.getState().markWebglFailed()
   }
 
   render() {

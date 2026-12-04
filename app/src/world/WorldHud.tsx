@@ -45,15 +45,41 @@ function PositionChip() {
   const { year, domain, nearbyId, loading } = useWalkingRuntime()
   const { codeObtained, doorOpen } = useChallengeStore()
   if (loading !== 'ready' || year === null) return null
-  let label: string
-  if (nearbyId === DOOR_ID) label = `Porte du passé · ${doorOpen ? 'ouverte' : 'verrouillée'}`
+  let label: string | null = null
+  if (nearbyId === DOOR_ID) label = `Porte du passé · ${doorOpen ? 'ouverte' : 'verrouillée'}${codeObtained ? ' · code obtenu' : ''}`
   else if (nearbyId?.startsWith(CHALLENGE_PREFIX)) label = `Entrée ${targetTitle(nearbyId)}`
-  else if (domain) label = `Domaine ${domainById(domain)?.titleFr ?? domain} · ${year} · ${tense(year)}`
-  else label = 'Entre deux domaines'
+  else if (!domain) label = 'Entre deux domaines'
+  if (!label) return null
   return (
     <div className="os-chips" role="status" aria-live="polite">
       <span className="os-chip">{label}</span>
-      <span className={`os-chip os-chip--quiet${codeObtained ? ' is-on' : ''}`}>Code du défi 1 : {codeObtained ? 'obtenu' : 'non obtenu'}</span>
+    </div>
+  )
+}
+
+function Identity() {
+  return (
+    <p className="os-identity">
+      <strong>HUMANITY <em>2046</em></strong>
+      <span>Musée de l’Humanité · quarante ans à parcourir</span>
+    </p>
+  )
+}
+
+function YearRail() {
+  const { year, loading } = useWalkingRuntime()
+  if (loading !== 'ready' || year === null) return null
+  const t = Math.min(1, Math.max(0, (year - CHRONOLOGY.firstYear) / (CHRONOLOGY.lastYear - CHRONOLOGY.firstYear)))
+  return (
+    <div className="os-rail" role="group" aria-label={`Chronologie. Vous êtes en ${year}. À gauche, l’histoire documentée. À droite, les futurs possibles.`}>
+      <span>Histoire documentée</span>
+      <div className="os-rail__track">
+        <i style={{ left: `${t * 100}%` }} />
+        <b>2006</b>
+        <b className="is-present">2026</b>
+        <b>2046</b>
+      </div>
+      <span>Futurs possibles</span>
     </div>
   )
 }
@@ -207,10 +233,11 @@ function Hint() {
   if (dismissed || loading !== 'ready') return null
   return (
     <p className="os-hint">
-      <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches pour marcher</span>
-      <span><kbd>Maj</kbd> presser le pas</span>
-      <span>Glisser pour regarder · toucher le sol pour y aller</span>
-      <span><kbd>E</kbd> lire, inspecter</span>
+      <span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher</span>
+      <span><kbd>Maj</kbd> aller plus vite</span>
+      <span>Glisser pour regarder</span>
+      <span><kbd>E</kbd> examiner</span>
+      <span><kbd>M</kbd> carte</span>
     </p>
   )
 }
@@ -521,21 +548,28 @@ export function WorldHud() {
   const map = useWorldStore((s) => s.map)
   const inspecting = useWorldStore((s) => s.inspecting)
   const reading = useWorldStore((s) => s.reading)
+  const [mapOpen, setMapOpen] = useState(false)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (useWorldStore.getState().reading) useWorldStore.getState().read(null)
-      else if (useWorldStore.getState().inspecting && !useMuseumStore.getState().selectedArtifact) closeInspection()
+      const typing = event.target instanceof Element && !!event.target.closest('input, textarea, select, [contenteditable="true"]')
+      if (event.key === 'Escape') {
+        if (useWorldStore.getState().reading) useWorldStore.getState().read(null)
+        else if (mapOpen) setMapOpen(false)
+        else if (useWorldStore.getState().inspecting && !useMuseumStore.getState().selectedArtifact) closeInspection()
+      }
+      if (!typing && (event.key === 'm' || event.key === 'M') && !event.repeat) setMapOpen((open) => !open)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [mapOpen])
   const legacy = new URLSearchParams(window.location.search).get('walk') === 'legacy'
   if (room !== 'collection' || !entered || legacy) return null
   return (
-    <div className="world-hud os-hud" lang="fr">
+    <div className={`world-hud os-hud${mapOpen ? ' is-map-open' : ''}`} lang="fr">
+      <Identity />
       <PositionChip />
       <Chronology />
+      <YearRail />
       {map && <Minimap map={map} />}
       {map && <Journey map={map} />}
       <Prompt />

@@ -15,11 +15,11 @@ export default function App() {
 
   return (
     <main className={`museum-app ${mode2d ? 'is-2d' : ''}`}>
-      {!mode2d && <button className="skip-link" onClick={toggleMode2d}>Switch to accessible 2D museum</button>}
+      {!mode2d && <button className="skip-link" onClick={toggleMode2d}>Passer au musée accessible en 2D</button>}
       {mode2d ? <AccessibleMuseum /> : (
         <div className="museum-3d-layer">
           <MuseumBoundary>
-            <Suspense fallback={<p role="status">Opening the 3D museum…</p>}>
+            <Suspense fallback={<p role="status">Ouverture du musée en 3D…</p>}>
               <MuseumCanvas />
             </Suspense>
           </MuseumBoundary>

@@ -107,6 +107,7 @@ function ReadyWalkingRig({
     target: new THREE.Vector3(), desired: new THREE.Vector3(), candidate: new THREE.Vector3(),
     previousAction: null as THREE.AnimationAction | null,
     look: new THREE.Vector3(), lookGoal: new THREE.Vector3(), route: null as Point2[] | null, idleLook: 0, stuck: 0,
+    gait: 0, stride: 1,
     anim: null as null | { mixer: THREE.AnimationMixer; actions: { idle: THREE.AnimationAction; walk: THREE.AnimationAction; run: THREE.AnimationAction | null } },
   }), [cameraDistance, initialYaw, initialPitch])
 
@@ -119,7 +120,12 @@ function ReadyWalkingRig({
     const mixer = new THREE.AnimationMixer(asset.model)
     const actions = { idle: mixer.clipAction(asset.clips.idle), walk: mixer.clipAction(asset.clips.walk), run: asset.clips.run ? mixer.clipAction(asset.clips.run) : null }
     rig.anim = { mixer, actions }
-    actions.idle.reset().play(); rig.previousAction = actions.idle
+    actions.idle.reset().setEffectiveWeight(1).play()
+    actions.walk.reset().setEffectiveWeight(0).play()
+    if (actions.run) actions.run.setEffectiveWeight(0)
+    rig.previousAction = actions.idle
+    rig.gait = 0
+    rig.stride = 1
     const removeKeyboard = bindKeyboardInput(runtime.input, window, document)
     readyCallback.current?.(); invalidate()
     return () => {
@@ -216,21 +222,30 @@ function ReadyWalkingRig({
     body.current.rotation.y = player.facingYaw
     const anim = rig.anim
     if (anim) {
-    const desiredAction = player.locomotion === 'idle' ? anim.actions.idle
-      : player.locomotion === 'run' && anim.actions.run ? anim.actions.run : anim.actions.walk
-    if (desiredAction !== rig.previousAction) {
-      desiredAction.reset().setEffectiveWeight(1).play()
-      if (rig.previousAction) desiredAction.crossFadeFrom(rig.previousAction, reducedMotion ? 0.12 : 0.24, false)
-      rig.previousAction = desiredAction
-    }
-    // Stride-locked playback: 1.4 m per cycle at every speed, including brisk walking without a Run clip.
-    anim.actions.walk.timeScale = clamp(player.speed / nominalWalkSpeed, 0.05, 3)
-    if (anim.actions.run) anim.actions.run.timeScale = clamp(player.speed / nominalRunSpeed, 0.05, 3)
-    anim.mixer.update(Math.min(delta, 0.05))
+      const moving = player.locomotion !== 'idle' && player.speed > 0.08
+      const gaitTarget = moving ? 1 : 0
+      // Slow blend: a step begins and ends over roughly half a second, without a pose pop.
+      rig.gait += (gaitTarget - rig.gait) * (1 - Math.exp(-(reducedMotion ? 18 : 3.2) * delta))
+      if (rig.gait < 0.001) rig.gait = 0
+      if (rig.gait > 0.999) rig.gait = 1
+      const brisk = player.locomotion === 'run' && anim.actions.run
+      const active = brisk ? anim.actions.run! : anim.actions.walk
+      if (brisk && !anim.actions.run!.isRunning()) anim.actions.run!.play()
+      const nominal = brisk ? nominalRunSpeed : nominalWalkSpeed
+      // Keep playback inside a believable walk. Faster than this and the same clip looks like a slide.
+      const strideTarget = player.speed < 0.15 ? 0.92 : clamp(player.speed / nominal, 0.85, 1.85)
+      rig.stride += (strideTarget - rig.stride) * (1 - Math.exp(-3.2 * delta))
+      active.timeScale = rig.stride
+      anim.actions.idle.setEffectiveWeight(1 - rig.gait)
+      anim.actions.walk.setEffectiveWeight(brisk ? 0 : rig.gait)
+      if (anim.actions.run) anim.actions.run.setEffectiveWeight(brisk ? rig.gait : 0)
+      rig.previousAction = active
+      anim.mixer.update(Math.min(delta, 0.05))
     }
 
-    // The actual player is the pivot; camera damping cannot drag this target through walls.
-    rig.target.set(player.x, player.y + 1.3, player.z)
+    // Look slightly ahead of the chest so the follow camera eases instead of sticking to the collar.
+    const lead = reducedMotion ? 0 : 0.1
+    rig.target.set(player.x + player.velocityX * lead, player.y + 1.48, player.z + player.velocityZ * lead)
     const horizontal = Math.cos(rig.pitch) * cameraDistance
     rig.desired.set(rig.target.x + Math.sin(rig.yaw) * horizontal + Math.cos(rig.yaw) * 0.3,
       rig.target.y + Math.sin(rig.pitch) * cameraDistance,
@@ -254,7 +269,7 @@ function ReadyWalkingRig({
       rig.initialized = true
     } else {
     if (!rig.initialized || reducedMotion) rig.candidate.copy(rig.desired)
-    else rig.candidate.copy(camera.position).lerp(rig.desired, 1 - Math.exp(-12 * delta))
+    else rig.candidate.copy(camera.position).lerp(rig.desired, 1 - Math.exp(-3.6 * delta))
     // Recheck the damped candidate as well as the desired endpoint around corners.
     const candidateLength = rig.target.distanceTo(rig.candidate)
     const candidateHit = firstObstruction(rig.target, rig.candidate, world.cameraObstacles, 0.18)
@@ -263,7 +278,7 @@ function ReadyWalkingRig({
     // Never render the camera inside the visitor: fade out when the collision-aware boom is very short.
     body.current.visible = camera.position.distanceTo(rig.target) > 0.75
     if (!rig.initialized || reducedMotion) rig.look.copy(rig.target)
-    else rig.look.lerp(rig.target, 1 - Math.exp(-14 * delta))
+    else rig.look.lerp(rig.target, 1 - Math.exp(-8 * delta))
     if (camera.position.distanceToSquared(rig.look) > 1e-8) camera.lookAt(rig.look)
     rig.initialized = true
     }

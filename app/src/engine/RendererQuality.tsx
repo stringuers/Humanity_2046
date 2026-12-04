@@ -33,7 +33,7 @@ export function MuseumReflections() {
 export function AdaptiveRenderQuality({ active }: { active: boolean }) {
   const setDpr = useThree((state) => state.setDpr)
   const initialDpr = useThree((state) => state.viewport.initialDpr)
-  const ceiling = Math.min(1.5, initialDpr)
+  const ceiling = Math.min(2, Math.max(1, initialDpr))
   const sample = useRef({ seconds: 0, frames: 0, healthyWindows: 0, dpr: ceiling, warmup: 3 })
   useFrame((_, delta) => {
     const state = sample.current
@@ -49,7 +49,7 @@ export function AdaptiveRenderQuality({ active }: { active: boolean }) {
     const average = state.seconds / state.frames
     let next = state.dpr
     if (average > 1 / 42) {
-      next = Math.max(0.75, state.dpr - 0.25)
+      next = Math.max(1, state.dpr - 0.25)
       state.healthyWindows = 0
     } else if (average < 1 / 57) {
       state.healthyWindows += 1
