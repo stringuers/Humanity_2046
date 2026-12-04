@@ -1,61 +1,62 @@
 # KIM-001 — Interaction & Placement Map
 
-**Author: KIMI · 2026-12-03**
+**Author: KIMI · updated 2026-12-04 for Claude's open-space segment (2022–2030)**
 
-Designed for an avatar physically walking the Collection Walk (2006 → 2046). Techniques come only from the approved vocabulary: liquid cursor reveal, particle disintegration, 3D product flip, cylinder carousel, genie scroll, clip-path reveal, hyperspace transition.
+Designed for an avatar physically walking the chronology (`x = (year − 2026) × 3.6 m`). Techniques come only from the approved vocabulary (Contract v5, nine effects): liquid cursor reveal, clip-path reveal, genie scroll, cinematic 3D flythrough, object click momentum, particle disintegration, 3D artifact flip, hyperspace transition, spatial cylinder carousel.
 
-## Interaction map
+## Domain mapping (director-approved; answers REQUEST-CL-CX-006)
+
+| Physical hall | Domain | Thematic collections |
+|---|---|---|
+| D1 (nearest the spine) | HUMANITY | health · education · cooperation · culture |
+| D2 (middle) | TECHNOLOGY | ai · space · cities |
+| D3 (deepest) | PLANET | water-food · climate · energy-materials |
+
+This adopts Claude's three-parallel-domain architecture and replaces his *proposed* theme grouping with the director's approved one (the physical bays are theme-agnostic; only signage and exhibit assignment change).
+
+## Interaction map — resident segment exhibits (real bays)
+
+| Exhibit | Year | Bay anchor | Domain | Technique | Narrative purpose |
+|---|---|---|---|---|---|
+| The Golden Eye Opens | 2022 | EXHIBIT_D2_2022 | TECHNOLOGY | clip-path reveal | Peeling back fairing, sunshield and mirror wings until the 18 hexagons open — folding as the price of ambition. |
+| Starfire, Contained | 2022 | EXHIBIT_D3_2022 | PLANET | liquid cursor reveal | Two hidden ledgers (energy on target vs from the wall): the visitor discovers the footnote themselves. |
+| Twice a Year | 2025 | EXHIBIT_D1_2025 | HUMANITY | object click momentum | Spinning a year-ring of 52 weekly ticks and stopping at 2 gold markers — the calendar as the breakthrough. |
+| Boots Back on the Moon | 2028 | EXHIBIT_D2_2028 | TECHNOLOGY | cinematic 3D flythrough | Riding the descent to the south pole and choosing touchdown — a plan experienced with its risks attached. |
+
+## Interaction map — future segments (bays not yet built)
 
 | Exhibit | Year | Technique | Narrative purpose |
 |---|---|---|---|
-| The Shadow of a Black Hole | 2019 | cylinder carousel | Placing telescopes on a turning globe makes the visitor *feel* why the array had to be Earth-sized — the blur sharpens into the ring only as the baseline widens. |
-| The Messenger Cure | 2020 | genie scroll | The scroll carries the visitor from vial to nanoparticle to a single swapped molecular letter — scale as storytelling, ending on a forward link to 2033. |
-| Starfire, Contained | 2022 | liquid cursor reveal | Sweeping reveals two ledgers (energy on target vs from the wall): the visitor discovers the footnote themselves instead of being told it. |
-| Fire Brought Home | 2032 | 3D product flip | Flipping between announced and delivered timelines turns fifty years of fusion optimism into a physical gesture; the visitor then places their own bet. |
-| Vaccines Made to Measure | 2033 | particle disintegration | The mutation cloud scatters and the visitor chooses what to encode — neoantigen selection experienced as a design decision with trade-offs, then reassembly into one strand. |
-| The Lunar Doorstep | 2038 | hyperspace transition | The transition into the speculative wing doubles as the exhibit: managing power through a fourteen-day lunar night makes "staying is hard" visceral. |
+| The Shadow of a Black Hole | 2019 | cylinder carousel | Place telescopes on a turning globe; the blur sharpens into a ring as the baseline widens. |
+| The Messenger Cure | 2020 | genie scroll | From vial to nanoparticle to a single swapped molecular letter — scale as storytelling. |
+| Fire Brought Home | 2032 | 3D product flip | Flip between announced and delivered fusion timelines; place your own bet. |
+| Vaccines Made to Measure | 2033 | particle disintegration | The mutation cloud scatters; the visitor chooses what to encode; the strand reassembles. |
+| The Lunar Doorstep | 2038 | hyperspace transition | Managing power through a fourteen-day lunar night makes "staying is hard" visceral. |
 
-Unused vocabulary entries (`clip-path-reveal`) remain available for the next collection.
+Unused vocabulary entries (`hyperspace transition` in-segment, `genie scroll`) remain available for upcoming bays.
 
-## Placement map (Collection Walk)
+## Placement map — open-space segment (2022–2030)
 
-Pre-existing artifacts in *italics*; new KIM-001 exhibits in **bold**. Zones per the master prompt: documented 2006–2026, researched 2027–2036, speculative 2037–2046.
+Module-local runtime coordinates; plinth tops at y = 0.95; `x = (year − 2026) × 3.6`.
+**Bold** = occupied by this collection. P1/P2 = physical cross-domain passages.
 
 ```
-2006 ──────────────────────────────── 2026 │ 2027 ────────── 2036 │ 2037 ──── 2046
-                 DOCUMENTED                  │     RESEARCHED       │   SPECULATIVE
-                                            │                      │
- 2007 personal-interface                    │                      │
- 2012 genome-editors                        │                      │
- 2015 pluto-encounter                       │                      │
- 2016 learning-machine                      │                      │
- 2019 **black-hole-shadow** (space)         │                      │
- 2020 **messenger-cure** (health)           │                      │
- 2022 golden-eye                            │                      │
- 2022 **fusion-ignition** (energy-materials)│                      │
-                                            │ 2032 **fusion-first-light** (energy-materials)
-                                            │ 2033 **tailored-immunity** (health)
-                                            │ 2035 ocean-commons   │
-                                            │                      │ 2038 **lunar-doorstep** (space)
+year →   2022    2023    2024    2025    2026    2027    2028    2029    2030
+x (m) → -14.4   -10.8   -7.2    -3.6     0.0     3.6     7.2    10.8    14.4
+D1      (free)   [P1]   (free) ■ twice   — ring —  (free)  (free)  (free)  (free)
+HUMANITY                        -a-year
+D2      ■ golden (free)  (free)  (free)  — ring —  (free) ■ boots  [P2]    (free)
+TECH.     -eye                                             -back
+D3      ■ fusion (free)  (free)  (free)  — ring —  (free)  (free)  (free)  (free)
+PLANET   -ignition
 ```
 
-Neighbour proposals (also in `src/content/spatial.ts`):
+18 of 22 bays remain honestly empty — the museum does not pad years. The 2026 column is the bronze-ring transition installation on the spine and holds no exhibits by design.
 
-- **black-hole-shadow** (2019): walk position between *learning-machine* and *golden-eye*; space-gallery kin: *pluto-encounter*, *golden-eye*.
-- **messenger-cure** (2020): between *learning-machine* and *golden-eye*; health-gallery kin: *genome-editors*.
-- **fusion-ignition** (2022): shares the 2022 cluster with *golden-eye* — an intentional pairing of "seeing far" and "making fire".
-- **fusion-first-light** (2032): first exhibit past the documented→researched transition; stands between its ancestor *fusion-ignition* (thematically) and *ocean-commons* (chronologically).
-- **tailored-immunity** (2033): after *fusion-first-light*, before *ocean-commons*; health-gallery kin: *messenger-cure* (its narrative parent).
-- **lunar-doorstep** (2038): beyond *ocean-commons*, currently the last exhibit on the walk — the speculative wing's anchor, reached through the hyperspace transition.
+## Environmental storytelling (in `src/content/narrative.ts` → `segmentMoments`)
 
-## Display platform (all six)
+Movement-linked moments keyed to real nav anchors: hall entry (NAV_OPEN_SPACE_ENTRY), three domain thresholds (DOMAIN_D*_PATH), the 2026 bronze ring (INSTALLATION_2026), crossing into the future side (x > 0), passages P1 (2023) and P2 (2029), and the challenge-entrance approach (CHALLENGE_ENTRANCE_ch2, "not yet").
 
-Collection Walk plinth; display height ~1.9–2.8 m to match existing artifact plinths; GLB origin grounded at plinth centre (y=0). Physical sizes and materials: `app/public/models/exhibits/metadata.json`.
+## Display platform
 
-## Text scales per exhibit (in `src/content/spatial.ts`)
-
-- `shortLabel` — architectural plinth label, ≤ 8 words
-- `yearMarkerText` — physical year marker at the walk position
-- `proximityIntro` — 1–2 sentences, triggered by avatar proximity
-- `oneSentenceImpact` — the sentence the visitor carries away
-- full dossier — `src/content/exhibits.ts` (challenge / breakthrough / how-it-works / impact / limitations / sources)
+Segment exhibits mount on the physical plinths at the anchors above (plinth collider 1.4 × 1.0 × 0.8 m; exhibit anchor at plinth top, y = 0.95). GLB origins are grounded at base centre — place the artifact origin at the anchor point. Future-segment exhibits keep their earlier Collection Walk plinth proposal (~1.9–2.8 m display height).
